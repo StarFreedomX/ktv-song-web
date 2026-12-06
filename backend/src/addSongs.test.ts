@@ -141,3 +141,23 @@ test("只按 ID 移动歌曲，基于旧歌单变基也不回退别人编辑过�
     { ...song("A"), title: "A 改" },
   ]);
 });
+
+test("旧客户端基于删除前的歌单移动已删除的歌，不会把它当新歌插回", async () => {
+  await add(song("A")).expect(200);
+  const { body: before } = await add(song("B")).expect(200);
+  const operate = (
+    hash: string,
+    body: Song | { id: string },
+    toIndex: number,
+  ) =>
+    api
+      .post("/api/songOperation")
+      .query({ roomId })
+      .send({ idArrayHash: hash, song: body, toIndex })
+      .expect(200);
+
+  expect((await operate(before.hash, { id: "A" }, -1)).body.success).toBe(true);
+  const { body: moved } = await operate(before.hash, song("A"), 1);
+  expect(moved).toMatchObject({ success: false, code: "REJECT" });
+  expect((await getList()).list.queued).toEqual([song("B")]);
+});

@@ -1545,7 +1545,18 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
       song = candidate
         ? { ...queuedSong, title: candidate.title, url: candidate.url }
         : queuedSong;
-    } else if (candidate && !findRoomSong(allSongLists, input.id)) {
+    } else if (
+      // TODO(legacy-song-add) v0.7.0 之前的客户端借此接口点歌（不带 request-id），不再兼容后删除此分支，ID 不在待唱队列时一律 REJECT。
+      candidate &&
+      !findRoomSong(allSongLists, input.id) &&
+      // 客户端所见的待唱队列里有这首歌，说明是移动一首已被删除的歌，不能当新歌插回
+      !(
+        idArrayHash !== serverHash &&
+        (roomOpCache[roomId] ?? [])
+          .findLast((log) => log.baseHash === idArrayHash)
+          ?.baseIdArray.includes(input.id)
+      )
+    ) {
       song = candidate;
     } else {
       return (koaCtx.body = {
