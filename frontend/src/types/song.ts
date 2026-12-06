@@ -6,6 +6,7 @@ export interface SongDraft {
 export interface Song extends SongDraft {
   id: string;
   addedBy?: string;
+  addedAt?: number;
 }
 
 export interface SongLists {

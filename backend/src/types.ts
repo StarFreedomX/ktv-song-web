@@ -42,6 +42,8 @@ export interface Song {
   title: string;
   url: string;
   addedBy?: string;
+  /** 入队时间（毫秒时间戳），由服务端写入；旧数据没有 */
+  addedAt?: number;
 }
 
 export interface AddSongBody {

@@ -136,7 +136,7 @@ test("只按 ID 移动歌曲，基于旧歌单变基也不回退别人编辑过�
     .send({ idArrayHash: before.hash, song: { id: "A" }, toIndex: 1 })
     .expect(200);
   expect(moved.success).toBe(true);
-  expect((await getList()).list.queued).toEqual([
+  expect((await getList()).list.queued).toMatchObject([
     song("B"),
     { ...song("A"), title: "A 改" },
   ]);
@@ -159,5 +159,13 @@ test("旧客户端基于删除前的歌单移动已删除的歌，不会把它�
   expect((await operate(before.hash, { id: "A" }, -1)).body.success).toBe(true);
   const { body: moved } = await operate(before.hash, song("A"), 1);
   expect(moved).toMatchObject({ success: false, code: "REJECT" });
-  expect((await getList()).list.queued).toEqual([song("B")]);
+  expect((await getList()).list.queued).toMatchObject([song("B")]);
+});
+
+test("点歌时间由服务端在入队时写入，不采用客户端传来的值", async () => {
+  const start = Date.now();
+  await add({ ...song("A"), addedAt: 1 }).expect(200);
+  await addSongs([{ ...song("B"), addedAt: 1 }]).expect(200);
+  for (const { addedAt } of (await getList()).list.queued)
+    expect(addedAt).toBeGreaterThanOrEqual(start);
 });

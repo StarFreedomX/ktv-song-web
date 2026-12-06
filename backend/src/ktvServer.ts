@@ -363,6 +363,7 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
         skipped.push(existing);
         continue;
       }
+      song.addedAt = timestamp;
       ops.push({
         type: "queue",
         baseIdArray: queued.map((item) => item.id),
@@ -1557,7 +1558,7 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
           ?.baseIdArray.includes(input.id)
       )
     ) {
-      song = candidate;
+      song = { ...candidate, addedAt: Date.now() };
     } else {
       return (koaCtx.body = {
         success: false,

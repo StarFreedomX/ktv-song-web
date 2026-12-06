@@ -61,14 +61,16 @@ describe("Room archive API", () => {
       .post("/api/songOperation?roomId=123")
       .send({ idArrayHash: first.hash, song, toIndex: 0 });
     expect(added.body.success).toBe(true);
-    expect(archive.getByUuid(first.list.uuid)!.songLists.queued).toEqual([
+    expect(archive.getByUuid(first.list.uuid)!.songLists.queued).toMatchObject([
       song,
     ]);
     const next = await api
       .post("/api/nextSong?roomId=123")
       .send({ idArrayHash: added.body.hash });
     expect(next.body.success).toBe(true);
-    expect(archive.getByUuid(first.list.uuid)!.songLists.singing).toEqual(song);
+    expect(archive.getByUuid(first.list.uuid)!.songLists.singing).toMatchObject(
+      song,
+    );
     expect(archive.getByUuid(first.list.uuid)!.songLists.uuid).toBe(
       first.list.uuid,
     );

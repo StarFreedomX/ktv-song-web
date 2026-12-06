@@ -204,6 +204,9 @@ async function join() {
               >
                 点歌人：{{ song.addedBy }}
               </p>
+              <p v-if="song.addedAt" class="text-xs text-slate-400 mt-1">
+                点歌时间：{{ formatDate(song.addedAt) }}
+              </p>
               <p class="text-[11px] text-slate-400 break-all mt-2 select-all">
                 {{ song.url }}
               </p>
