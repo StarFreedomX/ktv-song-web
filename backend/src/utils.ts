@@ -954,27 +954,13 @@ function songOperation(
     nowSongs.forEach((s) => s && s.id && latestSongMap.set(s.id, s));
   }
 
-  // 按时间升序整理日志：editSong 只更新仍在待唱队列中的歌曲，queue 操作进入链表重放
-  const sortedOps = [...ops].sort(
-    (a, b) => (a.timestamp || 0) - (b.timestamp || 0),
-  );
-  const queueOps: QueueOpLog[] = [];
-  for (const op of sortedOps) {
-    if (op.type === "editSong") {
-      const song = latestSongMap.get(op.songId);
-      if (song) latestSongMap.set(op.songId, { ...song, ...op.patch });
-    } else {
-      queueOps.push(op);
-      if (op.toIndex !== -1) latestSongMap.set(op.song.id, op.song);
-    }
-  }
+  // nowSongs 是服务端当前队列，已含历史操作和编辑的结果；历史日志只用来还原顺序，不用其中的歌曲内容
+  if (nowOp.toIndex !== -1) latestSongMap.set(nowOp.song.id, nowOp.song);
 
-  if (nowOp.toIndex !== -1) {
-    // TODO(queue-song-edit) 旧拖动带整首 Song，可能覆盖已编辑的标题或链接。等确定待唱编辑协议后处理。
-    latestSongMap.set(nowOp.song.id, nowOp.song);
-  }
-
-  // 这样latestSongMap已经存有所有涉及到歌曲的最新状态
+  // 按时间升序整理日志：editSong 不改顺序，只有 queue 操作进入链表重放
+  const queueOps = ops
+    .filter((op): op is QueueOpLog => op.type === "queue")
+    .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
   // 构造双向链表，存储base时的空位
   class ListNode {

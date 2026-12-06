@@ -51,14 +51,14 @@ export function requestQueueOperation(
   lastHash: string,
   { song, toIndex }: QueueOperation,
 ): Promise<SongMutationResponse> {
-  const { id, title, url, state, addedBy } = song;
+  // 只按 ID 移动或删除，歌曲内容以服务端为准；修改内容走 requestEditSong
   return fetch(`api/songOperation?roomId=${roomId}`, {
     method: "POST",
     headers: jsonHeaders,
     body: JSON.stringify({
       idArrayHash: lastHash,
       toIndex,
-      song: { id, title, url, state, addedBy },
+      song: { id: song.id },
     }),
   }).then((response) => response.json());
 }

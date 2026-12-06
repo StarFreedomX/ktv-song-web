@@ -119,3 +119,25 @@ test("旧客户端仍能基于批量追加前的歌单移动和删除歌曲", as
     "D",
   ]);
 });
+
+test("只按 ID 移动歌曲，基于旧歌单变基也不回退别人编辑过的内容", async () => {
+  await add(song("A")).expect(200);
+  const { body: before } = await add(song("B")).expect(200);
+  const { body: edited } = await api
+    .post("/api/editSong")
+    .query({ roomId })
+    .send({ songId: "A", patch: { title: "A 改" } })
+    .expect(200);
+  expect(edited.success).toBe(true);
+
+  const { body: moved } = await api
+    .post("/api/songOperation")
+    .query({ roomId })
+    .send({ idArrayHash: before.hash, song: { id: "A" }, toIndex: 1 })
+    .expect(200);
+  expect(moved.success).toBe(true);
+  expect((await getList()).list.queued).toEqual([
+    song("B"),
+    { ...song("A"), title: "A 改" },
+  ]);
+});

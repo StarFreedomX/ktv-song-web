@@ -48,9 +48,10 @@ export interface AddSongBody {
   song: Song;
 }
 
+// 只按 song.id 移动或删除；title/url 仅供旧客户端顺带修改或插入新歌
 export interface SongOperationBody {
   idArrayHash: string;
-  song: Song;
+  song: Pick<Song, "id"> & Partial<Omit<Song, "id">>;
   toIndex: number;
 }
 

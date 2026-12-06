@@ -36,7 +36,7 @@ export interface FavoriteSong extends SongDraft {
 
 export type SongPatch = Partial<SongDraft>;
 export type QueueOperation = {
-  song: Song & { state?: unknown };
+  song: Pick<Song, "id">;
   toIndex: number;
 };
 export type EditSongOperation = {

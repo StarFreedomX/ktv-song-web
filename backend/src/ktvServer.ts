@@ -1488,31 +1488,72 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
       ktvLogger.debug("REJECT", "Invalid Room ID");
       return (koaCtx.body = { success: false, msg: roomIdError });
     }
-    const body = koaCtx.request.body as SongOperationBody;
-    const { idArrayHash, song, toIndex } = body;
+    const body = (koaCtx.request.body || {}) as SongOperationBody;
+    const { idArrayHash, song: input, toIndex } = body;
     ktvLogger.debug(
       "post:",
       roomId,
       "base on",
       idArrayHash,
       "put",
-      song?.id,
+      input?.id,
       "to",
       toIndex,
     );
 
-    const songError = await prepareSong(song);
-    if (songError) return (koaCtx.body = { success: false, msg: songError });
+    const songIdError = validateSongId(input?.id);
+    if (songIdError)
+      return (koaCtx.body = { success: false, msg: songIdError });
 
     // 确保房间存在，防止对不存在的房间写入数据
     const loadedSongLists = await ensureRoom(roomId);
     if (loadedSongLists === null)
       return (koaCtx.body = { success: false, msg: "房间不存在" });
+
+    // 只按 ID 移动或删除，歌曲内容以服务端为准。
+    // 带 title/url 时按顺带修改处理，兼容旧客户端原位移动改歌和插入新歌。
+    const hasContent = input.title !== undefined || input.url !== undefined;
+    let candidate: Song | null = null;
+    if (toIndex !== -1 && hasContent) {
+      const stored = findRoomSong(
+        roomSongsCache[roomId] || loadedSongLists,
+        input.id,
+      );
+      candidate = {
+        ...(stored ?? { id: input.id, addedBy: input.addedBy }),
+        title: input.title ?? stored?.title ?? "",
+        url: input.url ?? stored?.url ?? "",
+      };
+      const songError = await prepareSong(candidate);
+      if (songError) return (koaCtx.body = { success: false, msg: songError });
+    }
+
     // await 恢复后取当前内存版本，后续计算和发布在同一同步执行段完成。
     const allSongLists = roomSongsCache[roomId] || loadedSongLists;
     const queueSongList = [...allSongLists.queued];
     const serverHash = getHash(allSongLists);
-    const alreadyHad = allSongLists.queued.some((s) => s.id === song.id);
+    const queuedSong = queueSongList.find((s) => s.id === input.id);
+    const alreadyHad = queuedSong !== undefined;
+
+    let song: Song;
+    if (toIndex === -1) {
+      // 要删的歌已不在待唱队列，结果已经达成
+      if (!queuedSong)
+        return (koaCtx.body = { success: true, hash: serverHash });
+      song = queuedSong;
+    } else if (queuedSong) {
+      song = candidate
+        ? { ...queuedSong, title: candidate.title, url: candidate.url }
+        : queuedSong;
+    } else if (candidate && !findRoomSong(allSongLists, input.id)) {
+      song = candidate;
+    } else {
+      return (koaCtx.body = {
+        success: false,
+        code: "REJECT",
+        msg: "歌曲已移除",
+      });
+    }
 
     const currentOp: QueueOpLog = {
       type: "queue",

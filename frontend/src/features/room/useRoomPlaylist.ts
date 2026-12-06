@@ -219,18 +219,6 @@ export function useRoomPlaylist({
         } else {
           lastHash.value = res.hash;
         }
-        if (res.song && opData.song) {
-          // 更新本地缓存中的歌曲信息（在 queued / singing / sung 中查找）
-          const id = opData.song.id;
-          let localSong =
-            queued.value.find((s) => s.id === id) ||
-            sung.value.find((s) => s.id === id) ||
-            (singing.value && singing.value.id === id ? singing.value : null);
-          if (localSong) {
-            localSong.url = res.song.url; //bilibili://...
-            localSong.id = res.song.id; // BV...
-          }
-        }
         return true;
       } else if (res.code === "REJECT") {
         // 如果被拒绝，说明前端 Hash 过时
@@ -359,12 +347,9 @@ export function useRoomPlaylist({
 
   const removeSong = (songObj: QueueItem) => {
     afterQueueItemExit(songObj, "remove", async () => {
-      // 从 queued / singing / sung 中移除
+      // 只有待唱列表可以移除
       const qIdx = queued.value.findIndex((s) => s.id === songObj.id);
       if (qIdx !== -1) queued.value.splice(qIdx, 1);
-      else if (singing.value && singing.value.id === songObj.id)
-        singing.value = null;
-      else sung.value = sung.value.filter((s) => s.id !== songObj.id);
       await commitOp({
         song: songObj,
         toIndex: -1,
@@ -479,15 +464,18 @@ export function useRoomPlaylist({
     song: SongDraft & { id: string | number },
     draft: SongDraft,
   ) => {
-    const index = queued.value.findIndex((s) => s.id === song.id);
-    if (index === -1) return;
+    if (!queued.value.some((s) => s.id === song.id)) return;
+    const patch: SongPatch = {};
+    if (draft.title !== song.title) patch.title = draft.title;
+    if (draft.url !== song.url) patch.url = draft.url;
+    if (patch.title === undefined && patch.url === undefined) return;
 
     // 先显示修改，提交失败时回退。
     const oldData = { title: song.title, url: song.url };
     song.title = draft.title;
     song.url = draft.url;
 
-    return commitOp({ song: song as Song, toIndex: index }).then((success) => {
+    return commitOp({ songId: String(song.id), patch }).then((success) => {
       if (!success) {
         song.title = oldData.title;
         song.url = oldData.url;
