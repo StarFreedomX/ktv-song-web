@@ -685,12 +685,14 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
       return;
     }
 
-    const allSongLists = await ensureRoom(roomId);
-    if (allSongLists === null) {
+    const loaded = await ensureRoom(roomId);
+    if (loaded === null) {
       ktvLogger.debug("REJECT", "Room not found");
       koaCtx.body = { success: false, msg: "房间不存在" };
       return;
     }
+    // await 恢复后取当前内存版本，后续读写在同一同步段内完成
+    const allSongLists = roomSongsCache[roomId] ?? loaded;
     const groups = new Map<string, Song[]>();
     for (const song of allSongLists.queued) {
       const addedBy = song.addedBy?.trim() || "";
@@ -743,10 +745,11 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     const { idArrayHash } = koaCtx.request.body as { idArrayHash: string };
     ktvLogger.debug("nextSong: ", roomId, idArrayHash);
 
-    // TODO(next-song-cache-race) await ensureRoom 后若缓存已被并发替换，下方会把 queued 写入新对象、singing/sung 写入旧对象导致丢歌；应重读 roomSongsCache 并用同一对象更新（prevSong/undoSung 同理）。
-    const currentSongLists = await ensureRoom(roomId);
-    if (currentSongLists === null)
+    const loaded = await ensureRoom(roomId);
+    if (loaded === null)
       return (koaCtx.body = { success: false, msg: "房间不存在" });
+    // await 恢复后取当前内存版本，后续读写在同一同步段内完成
+    const currentSongLists = roomSongsCache[roomId] ?? loaded;
     const currentQueue = currentSongLists.queued;
 
     if (!currentQueue?.length) {
@@ -852,9 +855,11 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     const { idArrayHash } = koaCtx.request.body as { idArrayHash: string };
     ktvLogger.debug("prevSong: ", roomId, idArrayHash);
 
-    const currentSongLists = await ensureRoom(roomId);
-    if (currentSongLists === null)
+    const loaded = await ensureRoom(roomId);
+    if (loaded === null)
       return (koaCtx.body = { success: false, msg: "房间不存在" });
+    // await 恢复后取当前内存版本，后续读写在同一同步段内完成
+    const currentSongLists = roomSongsCache[roomId] ?? loaded;
     const currentQueue = currentSongLists.queued;
 
     // 上一首按当前播放状态执行，拒绝旧请求，避免重复回退。
@@ -976,9 +981,11 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     };
     ktvLogger.debug("undoSung: ", roomId, idArrayHash, songId);
 
-    const currentSongLists = await ensureRoom(roomId);
-    if (currentSongLists === null)
+    const loaded = await ensureRoom(roomId);
+    if (loaded === null)
       return (koaCtx.body = { success: false, msg: "房间不存在" });
+    // await 恢复后取当前内存版本，后续读写在同一同步段内完成
+    const currentSongLists = roomSongsCache[roomId] ?? loaded;
     const currentQueue = currentSongLists.queued;
 
     const serverHash = getHash(currentSongLists);
