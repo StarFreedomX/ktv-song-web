@@ -90,8 +90,12 @@ async function join() {
 </script>
 
 <template>
-  <HistoryPageLayout wide :busy="loading">
-    <RouterLink to="/history" class="page-link">← 历史房间记录</RouterLink>
+  <HistoryPageLayout
+    wide
+    :busy="loading"
+    back-to="/history"
+    back-label="历史房间记录"
+  >
     <div class="flex flex-wrap justify-between items-center gap-3 mt-5">
       <h1 class="text-2xl sm:text-3xl font-black text-slate-800 break-all">
         <template v-if="archive">房间 {{ archive.roomId }}</template>
@@ -127,7 +131,7 @@ async function join() {
     </p>
     <div class="flex flex-wrap items-center gap-3 mt-5">
       <ComfirmButton
-        class="px-4 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="px-4"
         v-if="archive?.active"
         type="primary"
         :disabled="joining || loading"
@@ -135,7 +139,7 @@ async function join() {
         >{{ joining ? "正在进入…" : "进入活跃房间" }}</ComfirmButton
       >
       <ComfirmButton
-        class="px-4 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="px-4"
         type="secondary"
         :aria-label="loading ? '正在刷新' : '刷新'"
         :disabled="loading || joining"

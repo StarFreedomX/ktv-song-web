@@ -26,13 +26,7 @@ onUnmounted(() => window.removeEventListener("storage", reload));
 </script>
 
 <template>
-  <HistoryPageLayout>
-    <RouterLink to="/" class="page-link">← 返回主页</RouterLink>
-    <h1 class="text-2xl sm:text-3xl font-black text-slate-800 mt-5">
-      历史房间记录
-    </h1>
-    <div class="h-1 w-14 bg-(--brand-color) rounded-full mt-3"></div>
-
+  <HistoryPageLayout back-to="/" back-label="返回主页" title="历史房间记录">
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm font-bold text-slate-500">
         已记录 {{ rooms.length }} 个房间

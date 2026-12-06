@@ -2,16 +2,7 @@
   <div class="min-h-screen flex items-center justify-center p-4">
     <div class="page-surface animate-pop w-full max-w-sm p-8">
       <header class="text-center mb-8">
-        <div class="inline-block relative">
-          <img
-            src="/exclamation.svg"
-            class="absolute -left-9 top-2 w-10 h-10 object-contain"
-            alt=""
-          />
-
-          <h1 class="text-3xl font-black text-slate-800 mb-1">karalive</h1>
-          <div class="h-1 w-full bg-(--brand-color) rounded-full"></div>
-        </div>
+        <BrandLogo as="h1" />
       </header>
 
       <div class="space-y-4">
@@ -79,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandLogo from "@/components/BrandLogo.vue";
 import TextField from "@/components/TextField.vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";

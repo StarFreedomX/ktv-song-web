@@ -120,7 +120,7 @@
           </ComfirmButton>
           <ComfirmButton
             type="primary"
-            class="flex-1 disabled:opacity-50"
+            class="flex-1"
             :disabled="busy"
             @click="$emit('confirm')"
           >

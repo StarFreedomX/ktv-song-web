@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { RoomId } from "@/features/room/roomApi";
+import BrandLogo from "@/components/BrandLogo.vue";
 import BaseModal from "@/modals/components/BaseModal.vue";
 import ComfirmButton from "@/modals/components/ComfirmButton.vue";
 
@@ -21,15 +22,7 @@ const title = "房间不存在或已失效";
 <template>
   <BaseModal :open="open" :label="title" :dismissible="false">
     <div class="room-not-found-card text-center">
-      <div class="inline-block relative">
-        <img
-          src="/exclamation.svg"
-          class="absolute -left-9 top-2 w-10 h-10 object-contain"
-          alt=""
-        />
-        <div class="text-3xl font-black text-slate-800 mb-1">karalive</div>
-        <div class="h-1 w-full bg-[var(--brand-color)] rounded-full"></div>
-      </div>
+      <BrandLogo />
 
       <h2 class="room-not-found-title">{{ title }}</h2>
       <p v-if="roomId" class="room-not-found-desc break-all">
@@ -45,7 +38,7 @@ const title = "房间不存在或已失效";
         </ComfirmButton>
         <ComfirmButton
           type="primary"
-          class="w-full disabled:opacity-50 disabled:cursor-wait"
+          class="w-full disabled:cursor-wait!"
           :disabled="creating"
           @click="emit('create')"
         >

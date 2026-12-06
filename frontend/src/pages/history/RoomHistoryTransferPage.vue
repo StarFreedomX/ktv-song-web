@@ -139,13 +139,11 @@ async function copyRooms() {
 </script>
 
 <template>
-  <HistoryPageLayout>
-    <RouterLink to="/history" class="page-link">← 返回历史房间</RouterLink>
-    <h1 class="text-2xl sm:text-3xl font-black text-slate-800 mt-5">
-      导入 / 导出房间
-    </h1>
-    <div class="h-1 w-14 bg-(--brand-color) rounded-full mt-3"></div>
-
+  <HistoryPageLayout
+    back-to="/history"
+    back-label="返回历史房间"
+    title="导入 / 导出房间"
+  >
     <form class="mt-6 space-y-3" @submit.prevent="importRooms">
       <label for="room-uuids" class="block text-sm font-bold text-slate-700"
         >通过 UUID 导入房间</label
@@ -158,7 +156,7 @@ async function copyRooms() {
         placeholder="粘贴 UUID，多个可用换行或逗号分隔"
       />
       <ComfirmButton
-        class="px-4 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="px-4"
         type="primary"
         :disabled="busy || !input.trim()"
         @click="importRooms"
@@ -197,14 +195,14 @@ async function copyRooms() {
     </div>
     <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
       <ComfirmButton
-        class="px-4 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="px-4"
         type="secondary"
         :disabled="!selected.length"
         @click="exportRooms"
         >导出到文件</ComfirmButton
       >
       <ComfirmButton
-        class="px-4 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="px-4"
         type="secondary"
         :disabled="!selected.length || copying"
         @click="copyRooms"

@@ -1,7 +1,16 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ wide?: boolean; busy?: boolean }>(), {
-  busy: undefined,
-});
+import type { RouteLocationRaw } from "vue-router";
+
+withDefaults(
+  defineProps<{
+    wide?: boolean;
+    busy?: boolean;
+    backTo?: RouteLocationRaw;
+    backLabel?: string;
+    title?: string;
+  }>(),
+  { busy: undefined },
+);
 </script>
 
 <template>
@@ -11,6 +20,15 @@ withDefaults(defineProps<{ wide?: boolean; busy?: boolean }>(), {
       :class="wide ? 'max-w-3xl' : 'max-w-2xl'"
       :aria-busy="busy"
     >
+      <RouterLink v-if="backTo" :to="backTo" class="page-link"
+        >← {{ backLabel }}</RouterLink
+      >
+      <template v-if="title">
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-800 mt-5">
+          {{ title }}
+        </h1>
+        <div class="h-1 w-14 bg-(--brand-color) rounded-full mt-3"></div>
+      </template>
       <slot />
     </div>
   </main>

@@ -71,7 +71,14 @@ defineProps({
   padding-top: var(--btn-padding-y);
   padding-bottom: var(--btn-padding-y);
   border: 3px solid var(--btn-main-border);
+}
+
+.game-btn:not(:disabled) {
   cursor: pointer;
+}
+
+.game-btn:where(:disabled) {
+  @apply cursor-not-allowed opacity-50;
 }
 
 /* --- 主按钮样式应用 --- */
