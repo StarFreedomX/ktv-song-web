@@ -20,6 +20,9 @@ export function createTestStorage() {
         return true;
       },
     ),
+    remove: jest.fn(async (namespace: string, key: string) => {
+      values.delete(keyOf(namespace, key));
+    }),
     close: jest.fn(),
   };
   return { storage: storage as unknown as Storage, mocks: storage, values };
