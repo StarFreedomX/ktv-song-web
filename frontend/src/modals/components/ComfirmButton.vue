@@ -49,22 +49,22 @@ defineProps({
   /* =========================================
        3. 共享基础颜色 (Global Colors)
        ========================================= */
-  --btn-main-border: white; /* 按钮本体的 3px 实线边框 */
-  --btn-outer-shadow: #e2e8f0; /* 拟物最外圈的灰色线条色 */
+  --btn-main-border: var(--btn-rim); /* 按钮本体的 3px 实线边框 */
+  --btn-outer-shadow: var(--btn-outline); /* 拟物最外圈的灰色线条色 */
 
   /* =========================================
        4. 主按钮配色 (Primary)
        ========================================= */
-  --primary-bg: var(--brand-color, #ff3377);
-  --primary-text: white;
-  --primary-shadow-dark: var(--brand-color-dark, #d6285a);
+  --primary-bg: var(--brand-color);
+  --primary-text: var(--text-on-brand);
+  --primary-shadow-dark: var(--brand-color-dark);
 
   /* =========================================
        5. 次要按钮配色 (Secondary)
        ========================================= */
-  --secondary-bg: #f1f5f9;
-  --secondary-text: #64748b;
-  --secondary-shadow-dark: #cbd5e1;
+  --secondary-bg: var(--surface-chip);
+  --secondary-text: var(--text-secondary);
+  --secondary-shadow-dark: var(--btn-secondary-depth);
 
   /* --- 基础样式应用 --- */
   @apply relative font-black transition-all active:scale-95;

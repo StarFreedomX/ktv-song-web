@@ -5,6 +5,7 @@ export interface RoomSettings {
   hostMode: boolean;
   wsMode: boolean;
   bilibiliInstrumentalWarning: boolean;
+  theme: "system" | "light" | "dark";
 }
 
 export type CreateRoomResponse =

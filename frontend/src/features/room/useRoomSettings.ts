@@ -1,5 +1,6 @@
 import { ref, watch } from "vue";
 import type { RoomSettings } from "@/types";
+import { applyTheme } from "@/theme";
 
 const SETTINGS_KEY = "ktv_config";
 
@@ -22,11 +23,15 @@ export function useRoomSettings() {
       localData.hostMode ?? localStorage.getItem("ktv_host_mode") === "true",
     wsMode: localData.wsMode ?? localStorage.getItem("ktv_ws_mode") !== "false",
     bilibiliInstrumentalWarning: localData.bilibiliInstrumentalWarning ?? true,
+    theme: localData.theme ?? "system",
   });
 
   watch(
     settings,
-    (value) => localStorage.setItem(SETTINGS_KEY, JSON.stringify(value)),
+    (value) => {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(value));
+      applyTheme(value.theme);
+    },
     { deep: true },
   );
 

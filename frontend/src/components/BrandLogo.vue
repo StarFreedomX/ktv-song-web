@@ -9,7 +9,7 @@ withDefaults(defineProps<{ as?: "h1" | "div" }>(), { as: "div" });
       class="absolute -left-9 top-2 w-10 h-10 object-contain"
       alt=""
     />
-    <component :is="as" class="text-3xl font-black text-slate-800 mb-1"
+    <component :is="as" class="text-3xl font-black text-(--text-heading) mb-1"
       >karalive</component
     >
     <div class="h-1 w-full bg-(--brand-color) rounded-full"></div>

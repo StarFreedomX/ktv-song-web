@@ -54,23 +54,23 @@ defineEmits<{ "update:modelValue": [page: RoomPage] }>();
 @reference "tailwindcss";
 
 .nav-container {
-  @apply fixed bottom-0 left-0 right-0 z-40 px-4 pt-2 bg-white/80 backdrop-blur-md border-t border-slate-100 flex items-center justify-between gap-2 max-w-md mx-auto;
+  @apply fixed bottom-0 left-0 right-0 z-40 px-4 pt-2 bg-(--surface-float)/80 backdrop-blur-md border-t border-(--border-subtle) flex items-center justify-between gap-2 max-w-md mx-auto;
   height: var(--room-nav-height);
   padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .nav-btn {
-  @apply relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-slate-400 text-[11px] font-bold transition active:scale-95;
+  @apply relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-(--text-sub) text-[11px] font-bold transition active:scale-95;
 }
 
 .nav-btn.active {
-  color: var(--brand-color);
-  background-color: var(--brand-color-lighter);
+  color: var(--brand-text);
+  background-color: var(--brand-surface);
 }
 
 .nav-btn:hover,
 .nav-btn:focus-visible {
   z-index: 1;
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 </style>

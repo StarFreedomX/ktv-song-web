@@ -145,7 +145,7 @@ async function copyRooms() {
     title="导入 / 导出房间"
   >
     <form class="mt-6 space-y-3" @submit.prevent="importRooms">
-      <label for="room-uuids" class="block text-sm font-bold text-slate-700"
+      <label for="room-uuids" class="block text-sm font-bold text-(--text-main)"
         >通过 UUID 导入房间</label
       >
       <TextField
@@ -166,15 +166,15 @@ async function copyRooms() {
     <p
       v-if="message"
       role="status"
-      class="mt-4 text-sm text-slate-600 break-words"
+      class="mt-4 text-sm text-(--text-main) break-words"
     >
       {{ message }}
     </p>
 
-    <h2 class="mt-8 text-lg font-black text-slate-700">导出历史房间</h2>
+    <h2 class="mt-8 text-lg font-black text-(--text-main)">导出历史房间</h2>
     <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
       <label
-        class="flex items-center gap-2 text-sm font-bold text-slate-600 py-2"
+        class="flex items-center gap-2 text-sm font-bold text-(--text-main) py-2"
       >
         <input
           type="checkbox"
@@ -189,7 +189,7 @@ async function copyRooms() {
         />
         全选（{{ rooms.length }}）
       </label>
-      <span class="text-sm text-slate-400"
+      <span class="text-sm text-(--text-sub)"
         >已选 {{ selected.length }} 个房间</span
       >
     </div>
@@ -209,14 +209,14 @@ async function copyRooms() {
         >{{ copying ? "复制中…" : "导出到剪贴板" }}</ComfirmButton
       >
     </div>
-    <p v-if="!rooms.length" class="py-12 text-center text-sm text-slate-400">
+    <p v-if="!rooms.length" class="py-12 text-center text-sm text-(--text-sub)">
       暂无历史房间
     </p>
     <ul v-else class="mt-4 space-y-3">
       <li
         v-for="room in rooms"
         :key="room.uuid"
-        class="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-slate-100 bg-white p-4"
+        class="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-(--border-subtle) bg-(--surface-card) p-4"
         @click="toggleRoom(room.uuid)"
       >
         <input
@@ -230,15 +230,15 @@ async function copyRooms() {
         <div class="min-w-0 flex-1">
           <RouterLink
             :to="{ name: 'RoomArchive', params: { uuid: room.uuid } }"
-            class="rounded-sm font-bold text-slate-700 break-all transition-colors hover:text-(--brand-color)"
+            class="rounded-sm font-bold text-(--text-main) break-all transition-colors hover:text-(--brand-text)"
             @click.stop
           >
             房间 {{ room.roomId || "未知" }} <span class="text-sm">→</span>
           </RouterLink>
-          <p class="text-[11px] text-slate-400 break-all mt-1">
+          <p class="text-[11px] text-(--text-sub) break-all mt-1">
             {{ room.uuid }}
           </p>
-          <p class="text-xs text-slate-400 mt-2">
+          <p class="text-xs text-(--text-sub) mt-2">
             记录于 {{ formatDate(room.savedAt) }}
           </p>
         </div>

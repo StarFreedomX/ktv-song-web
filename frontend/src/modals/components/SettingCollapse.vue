@@ -47,13 +47,13 @@ const isExpanded = ref(false);
 
 .collapse-container {
   /* === 局部样式变量 (对接 RoomPage.vue) === */
-  --collapse-bg: var(--brand-color-bg); /* 容器背景色 */
+  --collapse-bg: var(--surface-elevated); /* 容器背景色 */
   --collapse-border: var(--border-base); /* 容器边框色 */
-  --header-hover-bg: var(--brand-color-light); /* 悬停/激活时的底色 */
+  --header-hover-bg: var(--brand-tint); /* 悬停/激活时的底色 */
   --title-color: var(--text-main); /* 标题文字颜色 */
 
-  --tag-bg: var(--brand-color-light); /* Tag 背景色 */
-  --tag-text: var(--brand-color); /* Tag 文字色 */
+  --tag-bg: var(--brand-tint); /* Tag 背景色 */
+  --tag-text: var(--brand-text); /* Tag 文字色 */
   --icon-color: var(--text-sub); /* 箭头图标颜色 */
 
   @apply rounded-xl border overflow-hidden transition-all duration-300;
@@ -89,7 +89,7 @@ const isExpanded = ref(false);
 
 .collapse-icon.is-active {
   @apply rotate-180;
-  color: var(--brand-color); /* 展开时箭头变色 */
+  color: var(--brand-text); /* 展开时箭头变色 */
 }
 
 /* 内容区域过渡 */

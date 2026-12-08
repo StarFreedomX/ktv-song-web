@@ -43,6 +43,13 @@
               "
             />
 
+            <SettingSegment
+              title="主题"
+              :options="themeOptions"
+              :model-value="draft.theme"
+              @update:model-value="(val) => (draft.theme = val)"
+            />
+
             <SettingCollapse title="进阶设置" tag="Advanced">
               <SettingSegment
                 title="同步模式"
@@ -118,6 +125,12 @@ const jumpOptions = [
   { label: "App", value: "app" },
 ] as const;
 
+const themeOptions = [
+  { label: "系统", value: "system" },
+  { label: "浅色", value: "light" },
+  { label: "深色", value: "dark" },
+] as const;
+
 const wsOptions = [
   { label: "ws", value: true },
   { label: "http", value: false },
@@ -129,12 +142,12 @@ const wsOptions = [
 
 .modal-overlay {
   @apply fixed inset-0 z-60 flex items-center justify-center p-4 backdrop-blur-sm;
-  background-color: rgba(15, 23, 42, 0.4);
+  background-color: var(--backdrop);
 }
 
 .settings-modal-container {
   @apply w-full max-w-sm rounded-xl shadow-2xl border flex flex-col max-h-[85vh] overflow-hidden;
-  background-color: var(--brand-color-bg);
+  background-color: var(--surface-elevated);
   border-color: var(--border-base);
 }
 
@@ -172,6 +185,6 @@ const wsOptions = [
   border-radius: var(--radius-xl);
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--brand-color-light);
+  background: var(--brand-tint);
 }
 </style>

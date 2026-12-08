@@ -21,7 +21,7 @@
         v-else
         ref="inputRef"
         v-model="editValue"
-        class="bg-white px-3 py-1"
+        class="bg-(--surface-card) px-3 py-1"
         @blur="handleBlur"
         @keyup.enter="inputRef?.blur()"
       />
@@ -65,10 +65,10 @@ const handleBlur = () => {
 
 .setting-text-container {
   /* === 1. 颜色变量 (对接 RoomPage.vue) === */
-  --st-bg: var(--brand-color-bg); /* 容器背景色 */
+  --st-bg: var(--surface-elevated); /* 容器背景色 */
   --st-border: var(--border-base); /* 容器边框色 */
   --st-title-color: var(--text-main); /* 标题文字颜色 */
-  --st-action-color: var(--brand-color); /* 操作按钮颜色 */
+  --st-action-color: var(--brand-text); /* 操作按钮颜色 */
   --st-value-color: var(--text-main); /* 展示值文字颜色 */
 
   @apply p-4 rounded-xl border transition-all;

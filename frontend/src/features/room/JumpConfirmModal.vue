@@ -23,7 +23,7 @@ const emit = defineEmits<{
       <ExternalLink :size="32" aria-hidden="true" />
     </template>
     确认要前往播放
-    <span class="font-semibold text-(--brand-color)">"{{ songTitle }}"</span>
+    <span class="font-semibold text-(--brand-text)">"{{ songTitle }}"</span>
     吗？
   </ConfirmModal>
 </template>

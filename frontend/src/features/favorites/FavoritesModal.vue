@@ -188,12 +188,12 @@ const { onBackdropPointerDown, onBackdropClick } = useBackdropClose(() =>
 /* === 弹窗基础布局 === */
 .modal-mask {
   @apply fixed inset-0 z-[60] flex items-center justify-center p-4 backdrop-blur-sm;
-  background-color: rgba(15, 23, 42, 0.4);
+  background-color: var(--backdrop);
 }
 
 .modal-container {
   @apply w-full max-w-sm rounded-xl shadow-2xl border p-6 flex flex-col max-h-[80vh];
-  background-color: var(--brand-color-bg);
+  background-color: var(--surface-elevated);
   border-color: var(--border-base);
 }
 
@@ -227,12 +227,12 @@ const { onBackdropPointerDown, onBackdropClick } = useBackdropClose(() =>
 
 .fav-item {
   @apply p-3 rounded-xl border flex items-center transition-all;
-  background-color: #f8fafc;
+  background-color: var(--surface-card-subtle);
   border-color: var(--border-base);
 }
 
 .fav-item:hover {
-  border-color: var(--brand-color-light);
+  border-color: var(--brand-border);
 }
 
 .fav-info {
@@ -256,11 +256,11 @@ const { onBackdropPointerDown, onBackdropClick } = useBackdropClose(() =>
 /* === 按钮通用样式 === */
 .icon-btn-brand {
   @apply p-1.5 rounded-xl transition-colors;
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 
 .icon-btn-brand:hover {
-  filter: brightness(0.95);
+  color: color-mix(in srgb, var(--brand-text) 95%, var(--hover-shade));
 }
 
 .icon-btn-muted {
@@ -277,19 +277,23 @@ const { onBackdropPointerDown, onBackdropClick } = useBackdropClose(() =>
   color: var(--text-sub);
 }
 
-.action-btn:is(.text-brand, .text-danger):hover {
-  filter: brightness(0.8);
+.action-btn.text-brand:hover {
+  color: color-mix(in srgb, var(--brand-text) 80%, var(--hover-shade));
+}
+
+.action-btn.text-danger:hover {
+  color: color-mix(in srgb, var(--danger-text) 80%, var(--hover-shade));
 }
 
 /* === 辅助类 === */
 .text-brand {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 .text-danger {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 .hover\:text-brand:hover {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 
 .empty-state {
@@ -309,6 +313,6 @@ const { onBackdropPointerDown, onBackdropClick } = useBackdropClose(() =>
   border-radius: var(--radius-xl);
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--brand-color-light);
+  background: var(--brand-tint);
 }
 </style>

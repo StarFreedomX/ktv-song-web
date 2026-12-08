@@ -53,7 +53,7 @@ const onImgError = () => {
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: 8px;
-  background: var(--color-slate-200);
+  background: var(--surface-track);
   cursor: pointer;
 }
 

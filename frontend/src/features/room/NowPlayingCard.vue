@@ -59,13 +59,13 @@ const emit = defineEmits<{
   background-color: var(--brand-color);
 }
 .bg-brand-light {
-  background-color: var(--brand-color-light);
+  background-color: var(--brand-tint);
 }
 
 .now-playing-card {
   @apply border p-4 rounded-[18px] flex items-center transition-all active:scale-95 cursor-pointer;
-  background-color: var(--brand-color-lighter);
-  border-color: var(--brand-color-light);
+  background-color: var(--brand-surface);
+  border-color: var(--brand-border);
 }
 
 .now-playing-title {
@@ -73,13 +73,13 @@ const emit = defineEmits<{
   color: var(--text-main);
 }
 .now-playing-card:hover .now-playing-title {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 
 .user-badge {
-  @apply shrink-0 text-[9px] px-1.5 py-0.5 bg-white rounded-sm font-bold border;
-  color: var(--brand-color);
-  border-color: var(--brand-color-light);
+  @apply shrink-0 text-[9px] px-1.5 py-0.5 bg-(--surface-card) rounded-sm font-bold border;
+  color: var(--brand-text);
+  border-color: var(--brand-border);
 }
 
 .url-text {

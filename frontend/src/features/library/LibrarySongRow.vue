@@ -80,7 +80,7 @@ function openParts(event: MouseEvent) {
   position: absolute;
   inset: 0 var(--row-padding) auto
     calc(var(--row-padding) + var(--cover-width) + var(--row-gap));
-  border-top: 1px solid var(--color-slate-100);
+  border-top: 1px solid var(--border-subtle);
   content: "";
 }
 
@@ -119,7 +119,7 @@ function openParts(event: MouseEvent) {
   line-clamp: 2;
   overflow: clip;
   overflow-wrap: anywhere;
-  color: var(--color-slate-800);
+  color: var(--text-heading);
   font-size: 15px;
   font-weight: 700;
   line-height: 1.32;
@@ -131,7 +131,7 @@ function openParts(event: MouseEvent) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-slate-500);
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -142,7 +142,7 @@ function openParts(event: MouseEvent) {
   gap: 3px;
   min-height: 44px;
   border-radius: 4px;
-  color: var(--color-slate-500);
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -150,16 +150,16 @@ function openParts(event: MouseEvent) {
 }
 
 .part-count svg {
-  color: var(--color-slate-400);
+  color: var(--text-sub);
 }
 
 @media (hover: hover) {
   .collection:hover {
-    background: var(--color-slate-50);
+    background: var(--surface-card-subtle);
   }
 
   .part-count:hover {
-    color: var(--brand-color);
+    color: var(--brand-text);
   }
 }
 </style>

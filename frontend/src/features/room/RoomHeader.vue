@@ -103,7 +103,9 @@ const openHelp = () => {
           <span
             :class="[
               'dot-status',
-              hostMode ? 'bg-green-400 animate-pulse' : 'bg-slate-300',
+              hostMode
+                ? 'bg-green-400 animate-pulse'
+                : 'bg-(--switch-track-off)',
             ]"
           ></span>
           主机模式 {{ hostMode ? "ON" : "OFF" }}
@@ -151,7 +153,7 @@ const openHelp = () => {
           <span>{{ linkCopied ? "已复制" : "分享" }}</span>
         </button>
         <div
-          class="ml-auto shrink-0 px-2 py-0.5 rounded-xl border flex items-center gap-1.5 transition-all shadow-sm bg-slate-50 border-slate-200"
+          class="ml-auto shrink-0 px-2 py-0.5 rounded-xl border flex items-center gap-1.5 transition-all shadow-sm bg-(--surface-card-subtle) border-(--border-base)"
         >
           <span class="relative flex h-1.5 w-1.5">
             <span
@@ -173,7 +175,7 @@ const openHelp = () => {
           </span>
         </div>
       </div>
-      <p v-if="roomUuid" class="text-[10px] text-slate-400 break-all mt-1">
+      <p v-if="roomUuid" class="text-[10px] text-(--text-sub) break-all mt-1">
         UUID: {{ roomUuid }}
       </p>
     </div>
@@ -185,7 +187,7 @@ const openHelp = () => {
 
 .brand-title {
   @apply text-3xl font-black transition-colors sm:text-3xl;
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 
 .text-sub {
@@ -194,13 +196,13 @@ const openHelp = () => {
 
 .copy-link-btn {
   @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-black shadow-sm transition-all;
-  background-color: var(--brand-color-lighter);
+  background-color: var(--brand-surface);
   color: var(--text-sub);
-  border-color: var(--brand-color-light);
+  border-color: var(--brand-border);
 }
 
 .copy-link-btn:hover {
-  color: var(--brand-color);
+  color: var(--brand-text);
   transform: translateY(-1px);
   box-shadow: 0 8px 18px -12px rgba(var(--brand-color-rgb), 0.7);
 }
@@ -208,26 +210,26 @@ const openHelp = () => {
 .copy-link-btn.copied {
   background-color: var(--brand-color);
   border-color: var(--brand-color);
-  color: white;
+  color: var(--text-on-brand);
 }
 
 .btn-host {
   @apply px-3 py-2 rounded-xl border transition text-[10px] font-black flex items-center gap-1.5;
 }
 .btn-host.active {
-  @apply text-white shadow-md;
+  @apply text-(--text-on-brand) shadow-md;
   background-color: var(--brand-color);
   border-color: var(--brand-color);
 }
 .btn-host.inactive {
-  @apply bg-white border-slate-200 text-slate-400;
+  @apply bg-(--surface-card) border-(--border-base) text-(--text-sub);
 }
 
 .btn-icon {
-  @apply p-2 bg-white rounded-xl shadow-sm border border-slate-200 text-slate-500 transition;
+  @apply p-2 bg-(--surface-card) rounded-xl shadow-sm border border-(--border-base) text-(--text-secondary) transition;
 }
 .btn-icon:hover {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 
 .dot-status {

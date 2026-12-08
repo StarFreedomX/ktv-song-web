@@ -70,7 +70,7 @@ function closeDialog(element: Element) {
 @reference "tailwindcss";
 
 .base-modal-mask[open] {
-  @apply fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm;
+  @apply fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center bg-(--backdrop) p-4 backdrop-blur-sm;
 }
 
 .base-modal-mask::backdrop {
@@ -78,8 +78,8 @@ function closeDialog(element: Element) {
 }
 
 .modal-container {
-  @apply max-h-full w-full max-w-sm overflow-y-auto rounded-xl border p-6 text-slate-800 shadow-2xl;
-  background-color: var(--brand-color-bg, white);
-  border-color: var(--border-base, #e2e8f0);
+  @apply max-h-full w-full max-w-sm overflow-y-auto rounded-xl border p-6 text-(--text-heading) shadow-2xl;
+  background-color: var(--surface-elevated);
+  border-color: var(--border-base);
 }
 </style>

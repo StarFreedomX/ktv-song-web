@@ -269,7 +269,7 @@ onUnmounted(clearSearch);
 
 .library-header {
   flex: none;
-  border-bottom: 1px solid var(--color-slate-100);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .library-search {
@@ -295,7 +295,7 @@ onUnmounted(clearSearch);
 .source-name {
   position: relative;
   padding-block: 5px 9px;
-  color: var(--color-slate-800);
+  color: var(--text-heading);
   font-weight: 700;
 }
 
@@ -348,7 +348,7 @@ onUnmounted(clearSearch);
   justify-items: center;
   gap: 12px;
   padding: 48px 16px;
-  color: var(--color-slate-500);
+  color: var(--text-secondary);
   font-size: 14px;
 }
 

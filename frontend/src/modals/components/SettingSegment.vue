@@ -57,12 +57,12 @@ const indicatorStyle = computed(() => {
 
 .segment-container {
   /* === 局部变量调节 (对接 RoomPage.vue) === */
-  --seg-bg: var(--brand-color-bg); /* 整体容器背景 */
+  --seg-bg: var(--surface-elevated); /* 整体容器背景 */
   --seg-border: var(--border-base); /* 容器边框颜色 */
-  --seg-track-bg: #e2e8f0; /* 轨道背景色 (原本的 bg-slate-200) */
-  --seg-indicator-bg: white; /* 滑块背景色 */
+  --seg-track-bg: var(--surface-track); /* 轨道背景色 */
+  --seg-indicator-bg: var(--surface-thumb); /* 滑块背景色 */
 
-  --seg-text-active: var(--brand-color); /* 选中项文字颜色 */
+  --seg-text-active: var(--brand-text); /* 选中项文字颜色 */
   --seg-text-inactive: var(--text-sub); /* 未选中项文字颜色 */
   --seg-title-color: var(--text-main); /* 标题颜色 */
 

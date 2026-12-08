@@ -115,21 +115,21 @@ watch(activeTab, (val) => localStorage.setItem("ktv_active_tab", val));
 .tab-container {
   @apply mb-6;
   --segmented-border-width: 1px;
-  border-color: var(--brand-color-light);
-  background-color: var(--bg-light);
+  border-color: var(--brand-border);
+  background-color: var(--surface-elevated);
 }
 
 .tab-slider {
-  @apply bg-white transition-transform duration-300 ease-[cubic-bezier(0.4,1.2,0.3,1)];
+  @apply bg-(--surface-thumb) transition-transform duration-300 ease-[cubic-bezier(0.4,1.2,0.3,1)];
 }
 
 .tab-btn {
   @apply relative z-10 flex-1 py-2.5 text-sm font-bold rounded-xl transition-all duration-200;
 }
 .tab-btn.active {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 .tab-btn.inactive {
-  @apply text-slate-400 hover:text-slate-600;
+  @apply text-(--text-sub) hover:text-(--text-main);
 }
 </style>

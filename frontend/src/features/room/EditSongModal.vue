@@ -86,13 +86,13 @@ const handleSave = () => {
 .modal-mask {
   /* 遮罩层：使用深色透明度 */
   @apply fixed inset-0 z-70 flex items-center justify-center p-4 backdrop-blur-sm;
-  background-color: rgba(15, 23, 42, 0.4); /* slate-900/40 */
+  background-color: var(--backdrop);
 }
 
 .modal-container {
   /* 容器：对接主背景色 */
   @apply w-full max-w-sm rounded-xl shadow-2xl border p-6 space-y-4;
-  background-color: var(--brand-color-bg);
+  background-color: var(--surface-elevated);
   border-color: var(--border-base);
 }
 

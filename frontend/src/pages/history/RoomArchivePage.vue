@@ -97,7 +97,9 @@ async function join() {
     back-label="历史房间记录"
   >
     <div class="flex flex-wrap justify-between items-center gap-3 mt-5">
-      <h1 class="text-2xl sm:text-3xl font-black text-slate-800 break-all">
+      <h1
+        class="text-2xl sm:text-3xl font-black text-(--text-heading) break-all"
+      >
         <template v-if="archive">房间 {{ archive.roomId }}</template>
         <template v-else-if="initialLoading">
           <span class="sr-only">正在读取房间</span>
@@ -109,11 +111,11 @@ async function join() {
         <template v-else>历史房间</template>
       </h1>
       <span
-        class="text-xs font-bold text-(--brand-color) bg-(--brand-color)/10 px-3 py-1.5 rounded-full"
+        class="text-xs font-bold text-(--brand-text) bg-(--brand-color)/10 px-3 py-1.5 rounded-full"
         >只读存档</span
       >
     </div>
-    <p class="text-[11px] text-slate-400 break-all mt-2">
+    <p class="text-[11px] text-(--text-sub) break-all mt-2">
       UUID: {{ route.params.uuid }}
     </p>
     <div class="h-1 w-14 bg-(--brand-color) rounded-full mt-4"></div>
@@ -126,7 +128,7 @@ async function join() {
           : ""
       }}
     </p>
-    <p v-if="error" role="alert" class="mt-5 text-sm text-red-500">
+    <p v-if="error" role="alert" class="mt-5 text-sm text-(--danger-text)">
       {{ error }}
     </p>
     <div class="flex flex-wrap items-center gap-3 mt-5">
@@ -154,7 +156,7 @@ async function join() {
           ></span>
         </span>
       </ComfirmButton>
-      <span v-if="archive" class="text-sm text-slate-500">{{
+      <span v-if="archive" class="text-sm text-(--text-secondary)">{{
         archive.active === null
           ? "暂时无法确认房间状态，请稍后刷新"
           : archive.active
@@ -169,7 +171,9 @@ async function join() {
       </div>
       <div v-for="section in 3" :key="section" class="mt-8">
         <div class="archive-skeleton h-7 w-28 rounded-sm"></div>
-        <div class="mt-3 p-4 rounded-xl border-2 border-slate-100 space-y-3">
+        <div
+          class="mt-3 p-4 rounded-xl border-2 border-(--border-subtle) space-y-3"
+        >
           <div class="archive-skeleton h-5 w-3/4 rounded-sm"></div>
           <div class="archive-skeleton h-3 w-1/3 rounded-sm"></div>
           <div class="archive-skeleton h-3 w-2/3 rounded-sm"></div>
@@ -177,41 +181,45 @@ async function join() {
       </div>
     </div>
     <template v-if="archive">
-      <div class="mt-4 text-xs text-slate-400 space-y-1">
+      <div class="mt-4 text-xs text-(--text-sub) space-y-1">
         <p>创建时间：{{ formatDate(archive.createdAt) }}</p>
         <p>最后更新：{{ formatDate(archive.updatedAt) }}</p>
       </div>
       <section v-for="section in sections" :key="section.title" class="mt-8">
-        <h2 class="text-lg font-black text-slate-700">
+        <h2 class="text-lg font-black text-(--text-main)">
           {{ section.title }}
-          <span class="text-sm text-slate-400">{{ section.songs.length }}</span>
+          <span class="text-sm text-(--text-sub)">{{
+            section.songs.length
+          }}</span>
         </h2>
-        <p v-if="!section.songs.length" class="text-sm text-slate-400 py-5">
+        <p v-if="!section.songs.length" class="text-sm text-(--text-sub) py-5">
           暂无歌曲
         </p>
         <ol v-else class="mt-3 space-y-3">
           <li
             v-for="(song, index) in section.songs"
             :key="song.id"
-            class="flex gap-3 p-4 bg-white rounded-xl border-2 border-slate-100"
+            class="flex gap-3 p-4 bg-(--surface-card) rounded-xl border-2 border-(--border-subtle)"
           >
-            <span class="text-sm text-slate-400 font-bold shrink-0">{{
+            <span class="text-sm text-(--text-sub) font-bold shrink-0">{{
               index + 1
             }}</span>
             <div class="min-w-0">
-              <p class="font-bold text-slate-700 break-words">
+              <p class="font-bold text-(--text-main) break-words">
                 {{ song.title }}
               </p>
               <p
                 v-if="song.addedBy"
-                class="text-xs text-slate-400 mt-1 break-words"
+                class="text-xs text-(--text-sub) mt-1 break-words"
               >
                 点歌人：{{ song.addedBy }}
               </p>
-              <p v-if="song.addedAt" class="text-xs text-slate-400 mt-1">
+              <p v-if="song.addedAt" class="text-xs text-(--text-sub) mt-1">
                 点歌时间：{{ formatDate(song.addedAt) }}
               </p>
-              <p class="text-[11px] text-slate-400 break-all mt-2 select-all">
+              <p
+                class="text-[11px] text-(--text-sub) break-all mt-2 select-all"
+              >
                 {{ song.url }}
               </p>
             </div>
@@ -224,7 +232,7 @@ async function join() {
 
 <style scoped>
 .archive-skeleton {
-  background: #e2e8f0;
+  background: var(--surface-track);
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 @keyframes skeleton-pulse {

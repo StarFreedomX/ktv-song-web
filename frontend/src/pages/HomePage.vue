@@ -18,7 +18,7 @@
 
         <p
           v-if="errorMsg"
-          class="text-red-500 text-sm font-bold text-center -mt-1"
+          class="text-(--danger-text) text-sm font-bold text-center -mt-1"
         >
           {{ errorMsg }}
         </p>
@@ -49,7 +49,7 @@
           <a
             href="https://github.com/starfreedomx/ktv-song-web"
             target="_blank"
-            class="text-slate-400 hover:text-(--brand-color) transition-colors flex items-center gap-1.5"
+            class="text-(--text-sub) hover:text-(--brand-text) transition-colors flex items-center gap-1.5"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
               <path
@@ -60,7 +60,7 @@
           </a>
         </div>
         <p
-          class="text-slate-300 text-[10px] uppercase tracking-widest font-bold"
+          class="text-(--text-muted) text-[10px] uppercase tracking-widest font-bold"
         >
           Powered by StarFreedomX
         </p>
@@ -155,13 +155,13 @@ const joinRoom = async () => {
 @reference "tailwindcss";
 
 .room-code-input {
-  @apply px-7 py-6 text-center text-4xl font-bold tracking-widest text-slate-700;
+  @apply px-7 py-6 text-center text-4xl font-bold tracking-widest text-(--text-main);
   --text-field-focus-color: color-mix(
     in oklab,
     var(--brand-color) 20%,
     transparent
   );
-  background-color: #dddddb;
+  background-color: var(--room-code-bg);
 }
 
 .room-code-input:focus {
@@ -169,7 +169,7 @@ const joinRoom = async () => {
 }
 
 .room-code-input::placeholder {
-  color: #505050;
+  color: var(--room-code-placeholder);
   opacity: 1;
 }
 

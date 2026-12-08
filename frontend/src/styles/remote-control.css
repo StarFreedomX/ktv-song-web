@@ -10,7 +10,7 @@
   margin: 0;
   font-size: 26px;
   font-weight: 900;
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 .remote-control-stack {
   display: grid;
@@ -42,7 +42,7 @@
   flex-shrink: 0;
 }
 .remote-value {
-  color: var(--brand-color);
+  color: var(--brand-text);
   font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -66,7 +66,7 @@
   padding: 5px 9px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--border-base);
+  background: var(--surface-track);
   color: var(--text-main);
   font-size: 12px;
   font-weight: 600;
@@ -82,7 +82,7 @@
   height: 12px;
 }
 .remote-app-chip:hover {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 .remote-app-dialog-header {
   display: flex;
@@ -113,8 +113,8 @@
 }
 .remote-app-option.is-selected {
   border-color: var(--brand-color);
-  background: var(--brand-color-lighter);
-  color: var(--brand-color);
+  background: var(--brand-surface);
+  color: var(--brand-text);
 }
 .remote-app-empty {
   margin: 0;
@@ -131,7 +131,7 @@
 }
 .remote-app-error {
   margin: 0;
-  color: var(--brand-color);
+  color: var(--brand-text);
   font-size: 14px;
 }
 .remote-dialog-cancel {
@@ -140,7 +140,7 @@
   padding: 8px;
   border: 0;
   background: transparent;
-  color: var(--brand-color);
+  color: var(--brand-text);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -207,7 +207,7 @@
   height: 20px;
 }
 .remote-recast-button:hover {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 .remote-recast-button:active {
   transform: scale(0.9);
@@ -253,7 +253,7 @@
   height: 26px;
 }
 .remote-transport-button:hover {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 .remote-transport-button:active {
   transform: scale(0.9);
@@ -291,13 +291,13 @@
   background: linear-gradient(
     to right,
     var(--brand-color) 0 var(--range-fill),
-    var(--brand-color-light) var(--range-fill) 100%
+    var(--range-track) var(--range-fill) 100%
   );
 }
 .remote-range::-moz-range-track {
   height: 6px;
   border-radius: var(--radius-sm);
-  background: var(--brand-color-light);
+  background: var(--range-track);
 }
 .remote-range::-moz-range-progress {
   height: 6px;
@@ -309,27 +309,27 @@
   width: 18px;
   height: 18px;
   margin-top: -6px;
-  border: 3px solid white;
+  border: 3px solid var(--bg-page);
   border-radius: 50%;
   background: var(--brand-color);
-  box-shadow: 0 0 0 1px var(--brand-color-light);
+  box-shadow: 0 0 0 1px var(--brand-border);
 }
 .remote-range::-moz-range-thumb {
   width: 12px;
   height: 12px;
-  border: 3px solid white;
+  border: 3px solid var(--bg-page);
   border-radius: 50%;
   background: var(--brand-color);
-  box-shadow: 0 0 0 1px var(--brand-color-light);
+  box-shadow: 0 0 0 1px var(--brand-border);
 }
 .remote-range:disabled {
   cursor: default;
 }
 .remote-range:disabled::-webkit-slider-thumb {
-  background: var(--brand-color-light);
+  background: var(--range-track);
 }
 .remote-range:disabled::-moz-range-thumb {
-  background: var(--brand-color-light);
+  background: var(--range-track);
 }
 .remote-volume-controls {
   display: flex;
@@ -388,9 +388,9 @@
 .remote-quality-select select {
   width: 100%;
   padding: 12px 36px 12px 12px;
-  border: 1px solid var(--brand-color-light);
+  border: 1px solid var(--brand-border);
   border-radius: var(--radius-xl);
-  background: var(--brand-color-bg);
+  background: var(--surface-card);
   font-size: 13px;
   font-weight: 700;
 }

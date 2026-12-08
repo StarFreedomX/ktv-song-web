@@ -28,7 +28,7 @@ const emit = defineEmits<{ close: []; confirm: [] }>();
 
       <div class="space-y-2">
         <h2 class="text-xl font-bold text-(--text-main)">{{ title }}</h2>
-        <p class="text-sm text-slate-600"><slot /></p>
+        <p class="text-sm text-(--text-main)"><slot /></p>
       </div>
 
       <div class="flex gap-3">
@@ -48,11 +48,11 @@ const emit = defineEmits<{ close: []; confirm: [] }>();
 
 .confirm-modal-icon {
   @apply mx-auto flex size-16 items-center justify-center rounded-full;
-  background-color: var(--brand-color-light);
-  color: var(--brand-color);
+  background-color: var(--brand-tint);
+  color: var(--brand-text);
 }
 
 .confirm-modal-icon.is-warning {
-  @apply bg-orange-50 text-orange-500;
+  @apply bg-(--warning-bg) text-(--warning-text);
 }
 </style>

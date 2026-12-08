@@ -91,7 +91,7 @@ const favoritesTitle = useId();
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: var(--color-slate-500);
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -122,8 +122,8 @@ const favoritesTitle = useId();
   padding-inline: 11px;
   overflow: hidden;
   border-radius: 8px;
-  background: var(--color-slate-100);
-  color: var(--color-slate-700);
+  background: var(--surface-chip);
+  color: var(--text-main);
   font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -132,7 +132,7 @@ const favoritesTitle = useId();
 
 .recent-empty {
   padding-block: 6px 10px;
-  color: var(--color-slate-500);
+  color: var(--text-secondary);
   font-size: 13px;
   text-align: center;
 }
@@ -140,7 +140,7 @@ const favoritesTitle = useId();
 .section-divider {
   margin-inline: 16px;
   border: 0;
-  border-top: 1px solid var(--color-slate-100);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .favorite-row {
@@ -152,7 +152,7 @@ const favoritesTitle = useId();
 }
 
 .favorite-row + .favorite-row {
-  border-top: 1px solid var(--color-slate-100);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .favorite-info {
@@ -172,7 +172,7 @@ const favoritesTitle = useId();
 }
 
 .favorite-title {
-  color: var(--color-slate-800);
+  color: var(--text-heading);
   font-size: 15px;
   font-weight: 700;
 }
@@ -189,7 +189,7 @@ const favoritesTitle = useId();
   }
 
   .recent-query:hover {
-    background: var(--color-slate-200);
+    background: var(--surface-track);
   }
 }
 </style>

@@ -263,7 +263,7 @@ const markRoomNotFound = session.bindSync({
     <p
       v-if="serviceError"
       role="alert"
-      class="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-600"
+      class="mb-4 rounded-xl bg-(--danger-bg) p-3 text-sm text-(--danger-text)"
     >
       {{ serviceError }}
     </p>

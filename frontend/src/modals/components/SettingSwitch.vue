@@ -35,12 +35,11 @@ defineEmits<{ "update:modelValue": [value: boolean] }>();
   --switch-thumb-offset: 0.25rem; /* 未开启时的边距 (left-1) */
 
   /* === 2. 颜色变量 (对接 RoomPage.vue) === */
-  --switch-bg: var(--brand-color-bg); /* 容器背景色 */
+  --switch-bg: var(--surface-elevated); /* 容器背景色 */
   --switch-border: var(--border-base); /* 容器边框色 */
 
-  --switch-track-off: #cbd5e1; /* 关闭时的轨道颜色 (slate-300) */
   --switch-track-on: var(--brand-color); /* 开启时的轨道颜色 */
-  --switch-thumb-bg: white; /* 滑块颜色 */
+  --switch-thumb-bg: var(--switch-thumb); /* 滑块颜色 */
 
   --switch-title-color: var(--text-main); /* 标题文字颜色 */
   --switch-desc-color: var(--text-sub); /* 描述文字颜色 */

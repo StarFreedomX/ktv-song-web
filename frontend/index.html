@@ -5,8 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>karalive</title>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // 首屏渲染前应用主题，避免先闪浅色
+      try {
+        const { theme } = JSON.parse(
+          localStorage.getItem("ktv_config") || "{}",
+        );
+        if (theme === "light" || theme === "dark")
+          document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
   </head>
-  <body class="bg-slate-50 min-h-screen p-4 sm:p-8 text-slate-900">
+  <body class="min-h-screen p-4 sm:p-8">
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

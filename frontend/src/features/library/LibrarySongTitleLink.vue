@@ -20,12 +20,12 @@ defineProps<{ href: string }>();
 
 .song-title-link:focus-visible,
 .song-title-link:active {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 
 @media (hover: hover) {
   .song-title-link:hover {
-    color: var(--brand-color);
+    color: var(--brand-text);
   }
 }
 </style>

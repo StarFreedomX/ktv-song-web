@@ -117,17 +117,17 @@ defineEmits<{
 
 .queue-list-container {
   /* === 变量映射 === */
-  --card-bg: white;
+  --card-bg: var(--surface-card);
   --card-border: var(--border-base);
   --card-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 
   --text-title: var(--text-main);
-  --text-active: var(--brand-color);
+  --text-active: var(--brand-text);
 
-  --tag-bg: #f1f5f9;
-  --tag-text: #94a3b8;
+  --tag-bg: var(--surface-chip);
+  --tag-text: var(--text-sub);
 
-  --drag-handle-color: #cbd5e1;
+  --drag-handle-color: var(--text-muted);
 }
 
 .song-card {
@@ -138,7 +138,7 @@ defineEmits<{
 }
 
 .song-card:hover {
-  border-color: var(--brand-color-light);
+  border-color: var(--brand-border);
 }
 
 /* 拖拽中的样式 */
@@ -153,7 +153,7 @@ defineEmits<{
 }
 
 .drag-handle:hover {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 
 .song-content {
@@ -187,7 +187,7 @@ defineEmits<{
 
 .song-url {
   @apply text-[11px] truncate opacity-70;
-  color: #94a3b8;
+  color: var(--text-sub);
 }
 
 .song-actions {
@@ -217,9 +217,40 @@ defineEmits<{
   }
 }
 
-/* 保持原有动画类名，仅修改内部涉及颜色的部分即可 */
+/* 置顶：先闪一下再停在橙色强调 */
 .highlight-top {
-  border-color: #f97316; /* 置顶项保持橙色强调 */
-  background-color: #fffaf5;
+  animation: pulseTop 2s ease;
+  border-color: var(--warning-text);
+  background-color: var(--warning-bg);
+}
+
+@keyframes pulseTop {
+  0% {
+    border-color: var(--warning-text);
+    background-color: var(--warning-bg);
+  }
+  100% {
+    border-color: var(--border-base);
+    background-color: var(--surface-card);
+  }
+}
+
+/* 被动：因其他歌移动而换位 */
+.highlight-affected {
+  animation: pulseAffected 0.8s ease;
+}
+
+@keyframes pulseAffected {
+  0% {
+    background-color: var(--surface-card);
+  }
+  50% {
+    background-color: var(--brand-surface);
+    border-color: var(--brand-border);
+  }
+  100% {
+    background-color: var(--surface-card);
+    border-color: var(--border-base);
+  }
 }
 </style>

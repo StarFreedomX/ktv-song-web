@@ -77,16 +77,16 @@ const processedHistory = computed(() => {
 
 .history-list-container {
   /* === 变量映射 (对接 RoomPage.vue) === */
-  --card-bg: rgba(254, 254, 252, 0.5); /* 对应 bg-slate-50/50，改用主题背景 */
+  --card-bg: var(--surface-card-muted);
   --card-border: var(--border-base);
   --card-title-color: var(--text-sub);
-  --card-title-hover: var(--brand-color);
+  --card-title-hover: var(--brand-text);
 
-  --tag-bg: #f1f5f9;
-  --tag-text: #94a3b8;
+  --tag-bg: var(--surface-chip);
+  --tag-text: var(--text-sub);
 
-  --btn-brand-bg: var(--brand-color-light);
-  --btn-brand-text: var(--brand-color);
+  --btn-brand-bg: var(--brand-tint);
+  --btn-brand-text: var(--brand-text);
 }
 
 .song-card {
@@ -97,7 +97,7 @@ const processedHistory = computed(() => {
 
 .song-card:hover {
   @apply opacity-100;
-  border-color: var(--brand-color-light);
+  border-color: var(--brand-border);
 }
 
 .song-info {
@@ -125,7 +125,7 @@ const processedHistory = computed(() => {
 
 .song-url {
   @apply text-[10px] truncate;
-  color: #cbd5e1; /* 对应 text-slate-300 */
+  color: var(--text-muted);
 }
 
 .song-actions {
@@ -140,11 +140,11 @@ const processedHistory = computed(() => {
 
 .re-add-btn:active {
   background-color: var(--brand-color);
-  color: white;
+  color: var(--text-on-brand);
 }
 
 .empty-state {
   @apply text-center py-20 text-sm;
-  color: #cbd5e1;
+  color: var(--text-muted);
 }
 </style>

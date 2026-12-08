@@ -254,8 +254,8 @@ async function add(part: BilibiliVideoPart) {
   border: 0;
   border-radius: 20px 20px 0 0;
   overflow: hidden;
-  background: white;
-  color: var(--color-slate-800);
+  background: var(--surface-elevated);
+  color: var(--text-heading);
   box-shadow: 0 -14px 40px -10px rgb(15 23 42 / 24%);
   translate: 0 var(--sheet-drag-offset);
 }
@@ -306,7 +306,7 @@ async function add(part: BilibiliVideoPart) {
 .parts-sheet::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(15 23 42 / 42%);
+  background: var(--backdrop);
   backdrop-filter: blur(3px);
 }
 
@@ -331,7 +331,7 @@ async function add(part: BilibiliVideoPart) {
   width: 36px;
   height: 4px;
   border-radius: 999px;
-  background: var(--color-slate-300);
+  background: var(--border-strong);
   content: "";
 }
 
@@ -357,7 +357,7 @@ async function add(part: BilibiliVideoPart) {
 }
 
 .sheet-heading p {
-  color: var(--color-slate-500);
+  color: var(--text-secondary);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
@@ -368,14 +368,14 @@ async function add(part: BilibiliVideoPart) {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--color-slate-100);
-  color: var(--color-slate-500);
+  background: var(--surface-chip);
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
 .sheet-filter {
   padding: 0 16px 12px;
-  border-bottom: 1px solid var(--color-slate-100);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .parts-scroll {
@@ -397,7 +397,7 @@ async function add(part: BilibiliVideoPart) {
 }
 
 .part-row + .part-row {
-  border-top: 1px solid var(--color-slate-100);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .part-index {
@@ -417,7 +417,7 @@ async function add(part: BilibiliVideoPart) {
 
 .no-parts {
   margin-block: 30px;
-  color: var(--color-slate-500);
+  color: var(--text-secondary);
   font-size: 14px;
   text-align: center;
 }
@@ -428,19 +428,19 @@ async function add(part: BilibiliVideoPart) {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--color-slate-100);
-  color: var(--color-slate-700);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-main);
   font-size: 13px;
   font-weight: 600;
 }
 
 .sheet-footer strong {
-  color: var(--brand-color);
+  color: var(--brand-text);
   font-variant-numeric: tabular-nums;
 }
 
 .pick-error {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 .done-button {

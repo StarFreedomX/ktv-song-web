@@ -28,7 +28,7 @@ onUnmounted(() => window.removeEventListener("storage", reload));
 <template>
   <HistoryPageLayout back-to="/" back-label="返回主页" title="历史房间记录">
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-      <p class="text-sm font-bold text-slate-500">
+      <p class="text-sm font-bold text-(--text-secondary)">
         已记录 {{ rooms.length }} 个房间
       </p>
       <RouterLink v-slot="{ href, navigate }" to="/history/transfer" custom>
@@ -46,13 +46,13 @@ onUnmounted(() => window.removeEventListener("storage", reload));
     <p
       v-if="message"
       role="status"
-      class="mt-4 text-sm text-slate-600 break-words"
+      class="mt-4 text-sm text-(--text-main) break-words"
     >
       {{ message }}
     </p>
     <p
       v-else-if="!rooms.length"
-      class="py-12 text-center text-sm text-slate-400"
+      class="py-12 text-center text-sm text-(--text-sub)"
     >
       暂无历史房间
     </p>
@@ -60,24 +60,24 @@ onUnmounted(() => window.removeEventListener("storage", reload));
       <li v-for="room in rooms" :key="room.uuid">
         <RouterLink
           :to="{ name: 'RoomArchive', params: { uuid: room.uuid } }"
-          class="group flex items-center gap-3 p-4 rounded-xl border-2 border-slate-100 bg-white hover:border-(--brand-color)/20 transition-colors"
+          class="group flex items-center gap-3 p-4 rounded-xl border-2 border-(--border-subtle) bg-(--surface-card) hover:border-(--brand-color)/20 transition-colors"
         >
           <div class="min-w-0 flex-1">
             <p
-              class="font-bold text-slate-700 group-hover:text-(--brand-color) break-all"
+              class="font-bold text-(--text-main) group-hover:text-(--brand-text) break-all"
             >
               房间 {{ room.roomId || "未知" }}
             </p>
-            <p class="text-[11px] text-slate-400 break-all mt-1">
+            <p class="text-[11px] text-(--text-sub) break-all mt-1">
               {{ room.uuid }}
             </p>
-            <p class="text-xs text-slate-400 mt-2">
+            <p class="text-xs text-(--text-sub) mt-2">
               记录于 {{ formatDate(room.savedAt) }}
             </p>
           </div>
           <span
             aria-hidden="true"
-            class="shrink-0 text-slate-400 group-hover:text-(--brand-color)"
+            class="shrink-0 text-(--text-sub) group-hover:text-(--brand-text)"
             >→</span
           >
         </RouterLink>

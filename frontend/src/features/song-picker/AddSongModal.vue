@@ -2,15 +2,15 @@
   <transition name="modal-fade">
     <div
       v-if="modelValue"
-      class="fixed inset-0 z-70 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm"
+      class="fixed inset-0 z-70 flex items-center justify-center p-4 bg-(--backdrop) backdrop-blur-sm"
       @pointerdown="onBackdropPointerDown"
       @click="onBackdropClick"
     >
       <div
-        class="modal-container bg-white w-full max-w-sm rounded-xl shadow-2xl p-6 space-y-4"
+        class="modal-container bg-(--surface-elevated) w-full max-w-sm rounded-xl shadow-2xl p-6 space-y-4"
       >
         <div class="flex items-center justify-between px-2">
-          <h3 class="text-xl font-black text-slate-800">
+          <h3 class="text-xl font-black text-(--text-heading)">
             {{ isAddingToFavorites ? "添加收藏" : "添加新歌曲" }}
           </h3>
           <button @click="handleClearAll" class="clear-btn group">
@@ -29,9 +29,9 @@
         </div>
 
         <div class="relative flex items-center justify-center py-2">
-          <div class="w-full border-t border-slate-100"></div>
+          <div class="w-full border-t border-(--border-subtle)"></div>
           <span
-            class="absolute bg-white px-3 text-[10px] font-bold text-slate-300"
+            class="absolute bg-(--surface-elevated) px-3 text-[10px] font-bold text-(--text-muted)"
             >手动输入</span
           >
         </div>
@@ -113,16 +113,16 @@ const onAutoInput = (value: string) => {
 /* 继承自 RoomPage.vue 的全局变量 */
 .modal-label {
   @apply text-[10px] font-bold ml-1 uppercase tracking-widest;
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 
 .clear-btn {
-  @apply flex items-center gap-1.5 px-3 border py-1.5 text-slate-400 rounded-full transition-all;
+  @apply flex items-center gap-1.5 px-3 border py-1.5 text-(--text-sub) rounded-full transition-all;
 }
 
 .clear-btn:hover {
-  color: var(--brand-color);
-  background-color: var(--brand-color-bg);
-  border-color: var(--brand-color-light);
+  color: var(--brand-text);
+  background-color: var(--surface-elevated);
+  border-color: var(--brand-border);
 }
 </style>

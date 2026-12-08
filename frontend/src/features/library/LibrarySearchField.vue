@@ -85,6 +85,6 @@ function clear() {
 }
 
 .clear-query:hover {
-  color: var(--color-slate-700);
+  color: var(--text-main);
 }
 </style>

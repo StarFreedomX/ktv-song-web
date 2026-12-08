@@ -30,23 +30,23 @@ withDefaults(
 
 .song-card-action {
   @apply p-1.5 transition-all;
-  color: #cbd5e1;
+  color: var(--text-muted);
 }
 
 .song-card-action:hover {
-  color: var(--brand-color);
+  color: var(--brand-text);
 }
 
 .song-card-action[data-tone="warning"]:hover {
-  @apply text-orange-500;
+  @apply text-(--warning-text);
 }
 
 .song-card-action[data-tone="danger"]:hover,
 .song-card-action[aria-pressed="true"] {
-  @apply text-red-500;
+  @apply text-(--danger-text);
 }
 
 .song-card-action[aria-pressed="false"]:hover {
-  @apply text-red-400;
+  @apply text-(--danger-text);
 }
 </style>

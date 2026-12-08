@@ -24,7 +24,7 @@ withDefaults(
         >← {{ backLabel }}</RouterLink
       >
       <template v-if="title">
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-800 mt-5">
+        <h1 class="text-2xl sm:text-3xl font-black text-(--text-heading) mt-5">
           {{ title }}
         </h1>
         <div class="h-1 w-14 bg-(--brand-color) rounded-full mt-3"></div>

@@ -80,21 +80,21 @@ const handleSave = () => {
 /* === 弹窗遮罩：使用更重的模糊感 === */
 .modal-mask {
   @apply fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-md;
-  background-color: rgba(15, 23, 42, 0.6); /* 对应 slate-900/60 */
+  background-color: var(--backdrop-strong);
 }
 
 /* === 容器 === */
 .modal-container {
   @apply w-full max-w-sm rounded-xl shadow-2xl p-8 space-y-6 text-center border;
-  background-color: var(--brand-color-bg);
+  background-color: var(--surface-elevated);
   border-color: var(--border-base);
 }
 
 /* === 顶部 Badge === */
 .modal-icon-badge {
   @apply w-20 h-20 rounded-full flex items-center justify-center mx-auto transition-transform;
-  background-color: var(--brand-color-light);
-  color: var(--brand-color);
+  background-color: var(--brand-tint);
+  color: var(--brand-text);
 }
 
 .modal-container:hover .modal-icon-badge {

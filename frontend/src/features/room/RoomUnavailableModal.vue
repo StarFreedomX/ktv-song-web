@@ -28,7 +28,11 @@ const title = "房间不存在或已失效";
       <p v-if="roomId" class="room-not-found-desc break-all">
         房间号：{{ roomId }}
       </p>
-      <p v-if="error" role="alert" class="mt-4 text-sm font-bold text-red-500">
+      <p
+        v-if="error"
+        role="alert"
+        class="mt-4 text-sm font-bold text-(--danger-text)"
+      >
         {{ error }}
       </p>
 
