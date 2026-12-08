@@ -232,7 +232,7 @@ async function join() {
 
 <style scoped>
 .archive-skeleton {
-  background: var(--surface-track);
+  background: var(--surface-placeholder);
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 @keyframes skeleton-pulse {

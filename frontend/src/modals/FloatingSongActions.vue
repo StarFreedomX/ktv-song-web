@@ -69,12 +69,17 @@ defineEmits<{
 </script>
 
 <style scoped>
-@reference "tailwindcss";
+@reference "../style.css";
 
 .actions-island {
   @apply fixed left-1/2 -translate-x-1/2 z-40 h-14 flex items-center gap-2 rounded-full border border-(--surface-float)/90 bg-(--surface-float)/90 px-2 backdrop-blur-md;
   bottom: calc(81px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 8px 28px -8px rgba(15, 23, 42, 0.2);
+
+  @variant dark {
+    border-color: var(--border-strong);
+    box-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.65);
+  }
 }
 
 .hover-orange:hover {

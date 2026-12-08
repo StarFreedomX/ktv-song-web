@@ -139,7 +139,7 @@ const processedHistory = computed(() => {
 }
 
 .re-add-btn:active {
-  background-color: var(--brand-color);
+  background-color: var(--brand-solid);
   color: var(--text-on-brand);
 }
 

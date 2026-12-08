@@ -7,7 +7,7 @@
       @click="onBackdropClick"
     >
       <div
-        class="modal-container bg-(--surface-elevated) w-full max-w-sm rounded-xl shadow-2xl p-6 space-y-4"
+        class="modal-container bg-(--surface-elevated) dark:border dark:border-(--border-base) w-full max-w-sm rounded-xl shadow-2xl p-6 space-y-4"
       >
         <div class="flex items-center justify-between px-2">
           <h3 class="text-xl font-black text-(--text-heading)">

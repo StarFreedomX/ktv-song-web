@@ -30,28 +30,40 @@ const syncLabels: Record<
   // 连接层
   WS_CONNECTING: {
     label: "WS 连接中",
-    color: "text-yellow-500",
-    dot: "bg-yellow-500 animate-pulse",
+    color: "text-yellow-500 dark:text-yellow-400",
+    dot: "bg-yellow-500 dark:bg-yellow-400 animate-pulse",
   },
-  WS_ONLINE: { label: "WS 在线", color: "text-green-500", dot: "bg-green-500" },
+  WS_ONLINE: {
+    label: "WS 在线",
+    color: "text-green-500 dark:text-green-400",
+    dot: "bg-green-500 dark:bg-green-400",
+  },
   POLLING_IDLE: {
     label: "HTTP 待机",
-    color: "text-blue-500",
+    color: "text-blue-500 dark:text-blue-400",
     dot: "bg-blue-400",
   },
-  OFFLINE: { label: "已断开", color: "text-red-500", dot: "bg-red-500" },
+  OFFLINE: {
+    label: "已断开",
+    color: "text-red-500 dark:text-red-400",
+    dot: "bg-red-500 dark:bg-red-400",
+  },
   // 动作层
   FETCHING: {
     label: "同步中...",
-    color: "text-indigo-500",
-    dot: "bg-indigo-500 animate-spin",
+    color: "text-indigo-500 dark:text-indigo-400",
+    dot: "bg-indigo-500 dark:bg-indigo-400 animate-spin",
   },
   SUCCESS: {
     label: "拉取成功",
-    color: "text-emerald-500",
-    dot: "bg-emerald-500",
+    color: "text-emerald-500 dark:text-emerald-400",
+    dot: "bg-emerald-500 dark:bg-emerald-400",
   },
-  FAILED: { label: "同步失败", color: "text-rose-600", dot: "bg-rose-600" },
+  FAILED: {
+    label: "同步失败",
+    color: "text-rose-600 dark:text-rose-400",
+    dot: "bg-rose-600 dark:bg-rose-400",
+  },
 };
 const syncDisplay = computed(() => syncLabels[props.syncStatus]);
 
@@ -208,8 +220,8 @@ const openHelp = () => {
 }
 
 .copy-link-btn.copied {
-  background-color: var(--brand-color);
-  border-color: var(--brand-color);
+  background-color: var(--brand-solid);
+  border-color: var(--brand-solid);
   color: var(--text-on-brand);
 }
 
@@ -218,8 +230,8 @@ const openHelp = () => {
 }
 .btn-host.active {
   @apply text-(--text-on-brand) shadow-md;
-  background-color: var(--brand-color);
-  border-color: var(--brand-color);
+  background-color: var(--brand-solid);
+  border-color: var(--brand-solid);
 }
 .btn-host.inactive {
   @apply bg-(--surface-card) border-(--border-base) text-(--text-sub);

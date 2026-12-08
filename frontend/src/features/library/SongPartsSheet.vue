@@ -242,6 +242,8 @@ async function add(part: BilibiliVideoPart) {
 </template>
 
 <style scoped>
+@reference "../../style.css";
+
 .parts-sheet {
   position: fixed;
   inset: auto 0 0;
@@ -258,6 +260,12 @@ async function add(part: BilibiliVideoPart) {
   color: var(--text-heading);
   box-shadow: 0 -14px 40px -10px rgb(15 23 42 / 24%);
   translate: 0 var(--sheet-drag-offset);
+
+  /* 深色下抽屉和遮罩都很暗，顶边加一道亮线分开 */
+  @variant dark {
+    border-top: 1px solid var(--border-base);
+    box-shadow: 0 -14px 40px -10px rgb(0 0 0 / 60%);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

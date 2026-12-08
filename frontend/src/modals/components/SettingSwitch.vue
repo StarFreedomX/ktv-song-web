@@ -38,7 +38,7 @@ defineEmits<{ "update:modelValue": [value: boolean] }>();
   --switch-bg: var(--surface-elevated); /* 容器背景色 */
   --switch-border: var(--border-base); /* 容器边框色 */
 
-  --switch-track-on: var(--brand-color); /* 开启时的轨道颜色 */
+  --switch-track-on: var(--brand-solid); /* 开启时的轨道颜色 */
   --switch-thumb-bg: var(--switch-thumb); /* 滑块颜色 */
 
   --switch-title-color: var(--text-main); /* 标题文字颜色 */

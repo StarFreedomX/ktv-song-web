@@ -20,12 +20,17 @@ defineProps({
 </script>
 
 <style scoped>
-@reference "tailwindcss";
+@reference "../style.css";
 
 .toast {
   @apply fixed top-4 left-1/2 -translate-x-1/2 z-[300] px-4 py-2 rounded-xl text-(--text-on-brand) text-sm font-bold shadow-lg whitespace-nowrap;
   /* 跟随主题可配置的危险色 */
   background-color: var(--danger-text);
+
+  /* 深色下的浅红底配白字对比度不够 */
+  @variant dark {
+    background-color: var(--color-red-600);
+  }
 }
 
 .toast-success {

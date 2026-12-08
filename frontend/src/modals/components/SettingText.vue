@@ -21,7 +21,7 @@
         v-else
         ref="inputRef"
         v-model="editValue"
-        class="bg-(--surface-card) px-3 py-1"
+        class="bg-(--surface-card) dark:bg-(--surface-sunken) px-3 py-1"
         @blur="handleBlur"
         @keyup.enter="inputRef?.blur()"
       />

@@ -20,62 +20,101 @@
   --brand-color: #ff3377;
   --brand-color-rgb: 255, 51, 119;
   --brand-color-dark: #e62e6b;
-  --brand-text: var(--brand-color); /* 品牌色文字、图标 */
-  --brand-tint: #ffd6e4; /* 淡粉底：标签、图标圆底、滚动条悬停 */
-  --brand-border: #ffd6e4; /* 粉色边框、聚焦环 */
-  --brand-surface: #fff5fa; /* 品牌弱底：正在播放、选中项 */
+  --brand-solid: light-dark(
+    var(--brand-color),
+    #e5477f
+  ); /* 按钮等大面积实心粉底 */
+  --brand-solid-depth: light-dark(
+    var(--brand-color-dark),
+    #ba3967
+  ); /* 立体按钮底部厚度 */
+  --brand-text: light-dark(var(--brand-color), #ff5c93); /* 品牌色文字、图标 */
+  --brand-tint: light-dark(
+    #ffd6e4,
+    rgba(255, 51, 119, 0.16)
+  ); /* 淡粉底：标签、图标圆底、滚动条悬停 */
+  --brand-border: light-dark(
+    #ffd6e4,
+    rgba(255, 92, 147, 0.42)
+  ); /* 粉色边框、聚焦环 */
+  --brand-surface: light-dark(
+    #fff5fa,
+    #2a2024
+  ); /* 品牌弱底：正在播放、选中项 */
 
   /* 页面背景：底色 + 图案色，图案形状来自 bangdream-bg-mask.png */
   --bg-page: light-dark(#ffffff, #171717);
   --bg-pattern: light-dark(#fff0f4, rgba(255, 51, 119, 0.1));
 
   /* 表面，由下到上 */
-  --surface-sunken: var(--color-slate-50); /* 输入框 */
-  --surface-track: var(--color-slate-200); /* 分段轨道、骨架屏、封面占位 */
-  --surface-card: #ffffff;
-  --surface-card-subtle: #f8fafc; /* 收藏行、同步状态胶囊、行悬停 */
-  --surface-card-muted: rgba(254, 254, 252, 0.5); /* 已唱卡片 */
-  --surface-elevated: #fefefc; /* 弹窗、底部抽屉、设置项 */
-  --surface-float: #ffffff; /* 底部导航、悬浮操作栏，透明度在使用处给出 */
-  --surface-chip: #f1f5f9; /* 标签、搜索记录、次要按钮 */
-  --surface-thumb: #ffffff; /* 分段滑块 */
-  --switch-track-off: #cbd5e1;
-  --switch-thumb: #ffffff;
-  --range-track: #ffd6e4; /* 遥控进度、音量未填充部分 */
-  --backdrop: rgba(15, 23, 42, 0.4);
-  --backdrop-strong: rgba(15, 23, 42, 0.6);
+  --surface-sunken: light-dark(var(--color-slate-50), #121212); /* 输入框 */
+  --surface-track: light-dark(var(--color-slate-200), #141414); /* 分段轨道 */
+  --surface-placeholder: light-dark(
+    var(--color-slate-200),
+    #2e2e2e
+  ); /* 骨架屏、封面占位、遥控设备标签 */
+  --surface-card: light-dark(#ffffff, #242424);
+  --surface-card-subtle: light-dark(
+    #f8fafc,
+    #1e1e1e
+  ); /* 收藏行、同步状态胶囊、行悬停 */
+  --surface-card-muted: light-dark(
+    rgba(254, 254, 252, 0.5),
+    rgba(34, 34, 34, 0.72)
+  ); /* 已唱卡片 */
+  --surface-elevated: light-dark(#fefefc, #1c1c1c); /* 弹窗、底部抽屉、设置项 */
+  --surface-float: light-dark(
+    #ffffff,
+    #242424
+  ); /* 底部导航、悬浮操作栏，透明度在使用处给出 */
+  --surface-chip: light-dark(#f1f5f9, #2e2e2e); /* 标签、搜索记录、次要按钮 */
+  --surface-thumb: light-dark(#ffffff, #363636); /* 分段滑块 */
+  --switch-track-off: light-dark(#cbd5e1, #383838);
+  --switch-thumb: light-dark(#ffffff, #f5f5f5);
+  --range-track: light-dark(
+    #ffd6e4,
+    rgba(255, 255, 255, 0.14)
+  ); /* 遥控进度、音量未填充部分 */
+  --backdrop: light-dark(rgba(15, 23, 42, 0.4), rgba(0, 0, 0, 0.68));
+  --backdrop-strong: light-dark(rgba(15, 23, 42, 0.6), rgba(0, 0, 0, 0.78));
 
   /* 文字，由深到浅 */
-  --text-heading: var(--color-slate-800);
-  --text-main: #334155;
-  --text-secondary: var(--color-slate-500);
-  --text-sub: #94a3b8;
-  --text-muted: var(--color-slate-300);
+  --text-heading: light-dark(var(--color-slate-800), #f5f5f5);
+  --text-main: light-dark(#334155, #ececec);
+  --text-secondary: light-dark(var(--color-slate-500), #a3a3a3);
+  --text-sub: light-dark(#94a3b8, #808080);
+  --text-muted: light-dark(var(--color-slate-300), #525252);
   --text-on-brand: #ffffff;
 
   /* 边框 */
-  --border-subtle: var(--color-slate-100);
-  --border-base: #e2e8f0;
-  --border-strong: var(--color-slate-300);
+  --border-subtle: light-dark(
+    var(--color-slate-100),
+    rgba(255, 255, 255, 0.07)
+  );
+  --border-base: light-dark(#e2e8f0, rgba(255, 255, 255, 0.11));
+  --border-strong: light-dark(
+    var(--color-slate-300),
+    rgba(255, 255, 255, 0.18)
+  );
 
   /* 状态色 */
-  --danger-text: var(--color-red-500);
-  --danger-bg: var(--color-red-50);
-  --warning-text: var(--color-orange-500);
-  --warning-bg: var(--color-orange-50);
-  --success-solid: #16a34a;
+  --danger-text: light-dark(var(--color-red-500), #f87171);
+  --danger-bg: light-dark(var(--color-red-50), rgba(239, 68, 68, 0.14));
+  --warning-text: light-dark(var(--color-orange-500), #fb923c);
+  --warning-bg: light-dark(var(--color-orange-50), rgba(249, 115, 22, 0.14));
+  --success-solid: light-dark(#16a34a, #15803d);
 
   /* 首页房间号输入框 */
-  --room-code-bg: #dddddb;
-  --room-code-placeholder: #505050;
+  --room-code-bg: light-dark(#dddddb, #121212);
+  --room-code-placeholder: light-dark(#505050, #666666);
 
   /* ComfirmButton 立体按钮 */
-  --btn-rim: #ffffff;
-  --btn-outline: #e2e8f0;
-  --btn-secondary-depth: #cbd5e1;
+  --btn-rim: light-dark(#ffffff, #1c1c1c);
+  --btn-outline: light-dark(#e2e8f0, #3d3d3d);
+  --btn-secondary-depth: light-dark(#cbd5e1, #161616);
 
   /* 悬停加深：与此色混合 */
-  --hover-shade: #000000;
+  --hover-shade: light-dark(#000000, #ffffff);
 
   /* 默认跟随系统；设置里选了浅色或深色时由 data-theme 固定 */
   color-scheme: light dark;

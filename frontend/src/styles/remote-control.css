@@ -66,7 +66,7 @@
   padding: 5px 9px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--surface-track);
+  background: var(--surface-placeholder);
   color: var(--text-main);
   font-size: 12px;
   font-weight: 600;

@@ -189,7 +189,7 @@ const favoritesTitle = useId();
   }
 
   .recent-query:hover {
-    background: var(--surface-track);
+    background: var(--surface-placeholder);
   }
 }
 </style>

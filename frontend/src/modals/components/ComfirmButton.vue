@@ -55,9 +55,9 @@ defineProps({
   /* =========================================
        4. 主按钮配色 (Primary)
        ========================================= */
-  --primary-bg: var(--brand-color);
+  --primary-bg: var(--brand-solid);
   --primary-text: var(--text-on-brand);
-  --primary-shadow-dark: var(--brand-color-dark);
+  --primary-shadow-dark: var(--brand-solid-depth);
 
   /* =========================================
        5. 次要按钮配色 (Secondary)

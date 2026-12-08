@@ -113,7 +113,7 @@ defineEmits<{
 </script>
 
 <style scoped>
-@reference "tailwindcss";
+@reference "../style.css";
 
 .queue-list-container {
   /* === 变量映射 === */
@@ -128,6 +128,10 @@ defineEmits<{
   --tag-text: var(--text-sub);
 
   --drag-handle-color: var(--text-muted);
+
+  @variant dark {
+    --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
 }
 
 .song-card {
