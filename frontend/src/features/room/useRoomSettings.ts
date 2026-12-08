@@ -30,10 +30,11 @@ export function useRoomSettings() {
     settings,
     (value) => {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(value));
-      applyTheme(value.theme);
     },
     { deep: true },
   );
+
+  watch(() => settings.value.theme, applyTheme);
 
   return settings;
 }

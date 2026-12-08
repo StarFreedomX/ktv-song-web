@@ -336,7 +336,22 @@ body::before {
 /* 容器本身的过渡 */
 .modal-container,
 .settings-modal-container {
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-property: transform, opacity;
+  transition-duration: 0.3s;
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 切换明暗时整屏同步淡入淡出，期间暂停各元素自带的颜色过渡 */
+.theme-switching *:not(.segmented-thumb),
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease-out;
 }
 
 .ghost-card {

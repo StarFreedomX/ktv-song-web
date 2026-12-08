@@ -84,7 +84,7 @@ const indicatorStyle = computed(() => {
 
 .segment-indicator {
   /* 滑动块本体 */
-  @apply transition-all duration-300 ease-[cubic-bezier(0.4,1.2,0.3,1)];
+  @apply transition-transform duration-300 ease-[cubic-bezier(0.4,1.2,0.3,1)];
   background-color: var(--seg-indicator-bg);
 }
 
