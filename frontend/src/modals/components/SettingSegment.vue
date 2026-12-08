@@ -56,9 +56,7 @@ const indicatorStyle = computed(() => {
 @reference "tailwindcss";
 
 .segment-container {
-  /* === 局部变量调节 (对接 RoomPage.vue) === */
-  --seg-bg: var(--surface-elevated); /* 整体容器背景 */
-  --seg-border: var(--border-base); /* 容器边框颜色 */
+  /* === 局部变量调节 === */
   --seg-track-bg: var(--surface-track); /* 轨道背景色 */
   --seg-indicator-bg: var(--surface-thumb); /* 滑块背景色 */
 
@@ -66,17 +64,15 @@ const indicatorStyle = computed(() => {
   --seg-text-inactive: var(--text-sub); /* 未选中项文字颜色 */
   --seg-title-color: var(--text-main); /* 标题颜色 */
 
-  @apply p-4 rounded-xl border;
-  background-color: var(--seg-bg);
-  border-color: var(--seg-border);
+  @apply px-3.5 py-3;
 }
 
 .segment-header {
-  @apply flex items-center justify-between;
+  @apply flex items-center justify-between gap-4;
 }
 
 .segment-title {
-  @apply font-bold;
+  @apply text-sm font-bold;
   color: var(--seg-title-color);
 }
 

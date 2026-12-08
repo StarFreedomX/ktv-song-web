@@ -9,71 +9,64 @@
       <div class="settings-modal-container">
         <div class="modal-header">
           <h2 class="modal-title">系统设置</h2>
+          <button
+            type="button"
+            class="modal-close"
+            aria-label="关闭"
+            @click="emit('update:modelValue', false)"
+          >
+            <X :size="24" aria-hidden="true" />
+          </button>
         </div>
 
         <div class="modal-scroll-area custom-scrollbar">
-          <div class="space-y-4">
+          <SettingGroup title="常规与外观">
             <SettingText
               title="点歌台名称"
               action-text="修改"
-              :model-value="draft.nickname"
-              @update:model-value="(val) => (draft.nickname = val)"
+              :model-value="cfg.nickname"
+              @update:model-value="(val) => update('nickname', val)"
             />
-
-            <SettingSegment
-              title="默认跳转"
-              :options="jumpOptions"
-              :model-value="draft.jumpMode"
-              @update:model-value="(val) => (draft.jumpMode = val)"
-            />
-
-            <SettingSwitch
-              title="直接跳转"
-              description="开启后，点击歌曲链接会跳过确认"
-              :model-value="draft.skipJumpConfirmation"
-              @update:model-value="(val) => (draft.skipJumpConfirmation = val)"
-            />
-
-            <SettingSwitch
-              title="伴奏提醒"
-              description="检测到仅伴奏 / off vocal 结果时，点歌前弹出确认提示"
-              :model-value="draft.bilibiliInstrumentalWarning"
-              @update:model-value="
-                (val) => (draft.bilibiliInstrumentalWarning = val)
-              "
-            />
-
             <SettingSegment
               title="主题"
               :options="themeOptions"
-              :model-value="draft.theme"
-              @update:model-value="(val) => (draft.theme = val)"
+              :model-value="cfg.theme"
+              @update:model-value="(val) => update('theme', val)"
             />
+          </SettingGroup>
 
-            <SettingCollapse title="进阶设置" tag="Advanced">
-              <SettingSegment
-                title="同步模式"
-                description="推荐使用 WebSocket (ws)"
-                :options="wsOptions"
-                :model-value="draft.wsMode"
-                @update:model-value="(val) => (draft.wsMode = val)"
-              />
-            </SettingCollapse>
-          </div>
-        </div>
+          <SettingGroup title="点歌与跳转">
+            <SettingSegment
+              title="默认跳转"
+              :options="jumpOptions"
+              :model-value="cfg.jumpMode"
+              @update:model-value="(val) => update('jumpMode', val)"
+            />
+            <SettingSwitch
+              title="直接跳转"
+              description="开启后，点击歌曲链接会跳过确认"
+              :model-value="cfg.skipJumpConfirmation"
+              @update:model-value="(val) => update('skipJumpConfirmation', val)"
+            />
+            <SettingSwitch
+              title="伴奏提醒"
+              description="检测到仅伴奏 / off vocal 结果时，点歌前弹出确认提示"
+              :model-value="cfg.bilibiliInstrumentalWarning"
+              @update:model-value="
+                (val) => update('bilibiliInstrumentalWarning', val)
+              "
+            />
+          </SettingGroup>
 
-        <div class="modal-footer">
-          <ComfirmButton
-            class="flex-1"
-            type="secondary"
-            @click="emit('update:modelValue', false)"
-          >
-            取消
-          </ComfirmButton>
-
-          <ComfirmButton class="flex-1" type="primary" @click="handleConfirm">
-            确认保存
-          </ComfirmButton>
+          <SettingCollapse title="进阶设置">
+            <SettingSegment
+              title="同步模式"
+              description="推荐使用 WebSocket (ws)"
+              :options="wsOptions"
+              :model-value="cfg.wsMode"
+              @update:model-value="(val) => update('wsMode', val)"
+            />
+          </SettingCollapse>
         </div>
       </div>
     </div>
@@ -81,13 +74,14 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch, type PropType } from "vue";
+import type { PropType } from "vue";
+import { X } from "@lucide/vue";
 import type { RoomSettings } from "@/types";
+import SettingGroup from "@/modals/components/SettingGroup.vue";
 import SettingText from "@/modals/components/SettingText.vue";
 import SettingSegment from "@/modals/components/SettingSegment.vue";
 import SettingSwitch from "@/modals/components/SettingSwitch.vue";
 import SettingCollapse from "@/modals/components/SettingCollapse.vue";
-import ComfirmButton from "@/modals/components/ComfirmButton.vue";
 import { useBackdropClose } from "@/composables/useBackdropClose";
 
 const props = defineProps({
@@ -104,21 +98,8 @@ const { onBackdropPointerDown, onBackdropClick } = useBackdropClose(() =>
   emit("update:modelValue", false),
 );
 
-const draft = reactive({ ...props.cfg });
-
-watch(
-  () => props.modelValue,
-  (isOpen) => {
-    if (isOpen && props.cfg) {
-      Object.assign(draft, props.cfg);
-    }
-  },
-);
-
-const handleConfirm = () => {
-  emit("update:cfg", { ...draft });
-  emit("update:modelValue", false);
-};
+const update = <K extends keyof RoomSettings>(key: K, value: RoomSettings[K]) =>
+  emit("update:cfg", { ...props.cfg, [key]: value });
 
 const jumpOptions = [
   { label: "网页", value: "web" },
@@ -152,25 +133,25 @@ const wsOptions = [
 }
 
 .modal-header {
-  @apply p-8 pb-4 shrink-0;
+  @apply flex items-center justify-between px-6 pt-6 pb-4 shrink-0;
 }
 
 .modal-title {
-  @apply text-2xl font-black;
+  @apply text-xl font-bold;
   color: var(--text-main);
 }
 
-.modal-subtitle {
-  @apply text-xs mt-1 font-bold uppercase tracking-wider;
+.modal-close {
+  @apply p-1 transition-colors;
   color: var(--text-sub);
 }
 
-.modal-scroll-area {
-  @apply flex-1 overflow-y-auto px-8;
+.modal-close:hover {
+  color: var(--text-main);
 }
 
-.modal-footer {
-  @apply p-8 pt-4 flex gap-3 shrink-0;
+.modal-scroll-area {
+  @apply flex-1 overflow-y-auto px-6 pb-6 space-y-4;
 }
 
 /* 自定义滚动条 */

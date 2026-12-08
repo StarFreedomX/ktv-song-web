@@ -1,19 +1,19 @@
 <template>
   <div class="collapse-container">
-    <div @click="isExpanded = !isExpanded" class="collapse-header">
-      <div class="flex items-center gap-2">
-        <span class="collapse-title">{{ title }}</span>
-        <span v-if="tag" class="collapse-tag">
-          {{ tag }}
-        </span>
-      </div>
+    <button
+      type="button"
+      class="collapse-header"
+      :aria-expanded="isExpanded"
+      @click="isExpanded = !isExpanded"
+    >
+      <span class="collapse-title">{{ title }}</span>
       <ChevronDown
         class="collapse-icon"
         :class="{ 'is-active': isExpanded }"
         :stroke-width="2.5"
         aria-hidden="true"
       />
-    </div>
+    </button>
 
     <transition
       @before-enter="(el) => ((el as HTMLElement).style.height = '0')"
@@ -27,9 +27,9 @@
       @leave="(el) => ((el as HTMLElement).style.height = '0')"
     >
       <div v-show="isExpanded" class="collapse-content">
-        <div class="collapse-inner">
+        <SettingGroup class="collapse-inner">
           <slot />
-        </div>
+        </SettingGroup>
       </div>
     </transition>
   </div>
@@ -38,7 +38,8 @@
 <script setup lang="ts">
 import { ChevronDown } from "@lucide/vue";
 import { ref } from "vue";
-defineProps<{ title?: string; tag?: string }>();
+import SettingGroup from "./SettingGroup.vue";
+defineProps<{ title?: string }>();
 const isExpanded = ref(false);
 </script>
 
@@ -46,44 +47,22 @@ const isExpanded = ref(false);
 @reference "tailwindcss";
 
 .collapse-container {
-  /* === 局部样式变量 (对接 RoomPage.vue) === */
-  --collapse-bg: var(--surface-elevated); /* 容器背景色 */
-  --collapse-border: var(--border-base); /* 容器边框色 */
-  --header-hover-bg: var(--brand-tint); /* 悬停/激活时的底色 */
-  --title-color: var(--text-main); /* 标题文字颜色 */
-
-  --tag-bg: var(--brand-tint); /* Tag 背景色 */
-  --tag-text: var(--brand-text); /* Tag 文字色 */
+  /* === 局部样式变量 === */
+  --title-color: var(--text-sub); /* 标题文字颜色 */
   --icon-color: var(--text-sub); /* 箭头图标颜色 */
-
-  @apply rounded-xl border overflow-hidden transition-all duration-300;
-  background-color: var(--collapse-bg);
-  border-color: var(--collapse-border);
 }
 
 .collapse-header {
-  @apply p-4 flex items-center justify-between cursor-pointer transition-colors select-none;
-}
-
-/* 交互反馈：点击或悬停时变色 */
-.collapse-header:active {
-  background-color: var(--header-hover-bg);
-  opacity: 0.8;
+  @apply flex w-full items-center gap-1 px-1 py-1 cursor-pointer select-none transition-opacity active:opacity-60;
 }
 
 .collapse-title {
-  @apply font-bold;
+  @apply text-xs font-bold;
   color: var(--title-color);
 }
 
-.collapse-tag {
-  @apply px-1.5 py-0.5 text-[10px] rounded-sm font-bold uppercase tracking-wider;
-  background-color: var(--tag-bg);
-  color: var(--tag-text);
-}
-
 .collapse-icon {
-  @apply w-5 h-5 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)];
+  @apply w-4 h-4 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)];
   color: var(--icon-color);
 }
 
@@ -98,6 +77,6 @@ const isExpanded = ref(false);
 }
 
 .collapse-inner {
-  @apply px-4 pb-4 space-y-3;
+  @apply pt-1;
 }
 </style>

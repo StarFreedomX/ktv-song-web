@@ -34,27 +34,22 @@ defineEmits<{ "update:modelValue": [value: boolean] }>();
   --switch-thumb-size: 1rem; /* 滑块尺寸 */
   --switch-thumb-offset: 0.25rem; /* 未开启时的边距 (left-1) */
 
-  /* === 2. 颜色变量 (对接 RoomPage.vue) === */
-  --switch-bg: var(--surface-elevated); /* 容器背景色 */
-  --switch-border: var(--border-base); /* 容器边框色 */
-
+  /* === 2. 颜色变量 === */
   --switch-track-on: var(--brand-solid); /* 开启时的轨道颜色 */
   --switch-thumb-bg: var(--switch-thumb); /* 滑块颜色 */
 
   --switch-title-color: var(--text-main); /* 标题文字颜色 */
   --switch-desc-color: var(--text-sub); /* 描述文字颜色 */
 
-  @apply flex items-center justify-between p-4 rounded-xl border transition-all;
-  background-color: var(--switch-bg);
-  border-color: var(--switch-border);
+  @apply flex items-center justify-between gap-4 px-3.5 py-3;
 }
 
 .switch-info {
-  @apply flex flex-col;
+  @apply flex min-w-0 flex-col;
 }
 
 .switch-title {
-  @apply font-bold;
+  @apply text-sm font-bold;
   color: var(--switch-title-color);
 }
 
@@ -64,7 +59,7 @@ defineEmits<{ "update:modelValue": [value: boolean] }>();
 }
 
 .switch-track {
-  @apply relative flex items-center rounded-full transition-colors duration-300;
+  @apply relative flex shrink-0 items-center rounded-full transition-colors duration-300;
   width: var(--switch-track-width);
   height: var(--switch-track-height);
   background-color: var(--switch-track-off);

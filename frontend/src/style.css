@@ -62,7 +62,8 @@
     rgba(254, 254, 252, 0.5),
     rgba(34, 34, 34, 0.72)
   ); /* 已唱卡片 */
-  --surface-elevated: light-dark(#fefefc, #1c1c1c); /* 弹窗、底部抽屉、设置项 */
+  --surface-elevated: light-dark(#fefefc, #1c1c1c); /* 弹窗、底部抽屉 */
+  --surface-group: light-dark(#f1f5f9, #242424); /* 设置分组块 */
   --surface-float: light-dark(
     #ffffff,
     #242424

@@ -1,31 +1,24 @@
 <template>
-  <div class="setting-text-container">
-    <div class="setting-text-header">
-      <span class="setting-text-title">{{ title }}</span>
+  <div class="setting-text-row">
+    <span class="setting-text-title">{{ title }}</span>
 
-      <button
-        v-if="actionText && !isEditing"
-        @click="startEdit"
-        class="setting-text-action"
-      >
+    <TextField
+      v-if="isEditing"
+      ref="inputRef"
+      v-model="editValue"
+      class="flex-1 bg-(--surface-card) dark:bg-(--surface-sunken) px-3 py-1"
+      @blur="handleBlur"
+      @keyup.enter="inputRef?.blur()"
+    />
+
+    <template v-else>
+      <span class="setting-text-value" :class="{ 'is-empty': !modelValue }">
+        <slot>{{ modelValue || "未设置" }}</slot>
+      </span>
+      <button v-if="actionText" @click="startEdit" class="setting-text-action">
         {{ actionText }}
       </button>
-    </div>
-
-    <div class="setting-text-body">
-      <div v-if="!isEditing" class="setting-text-display">
-        <slot>{{ modelValue || "未设置" }}</slot>
-      </div>
-
-      <TextField
-        v-else
-        ref="inputRef"
-        v-model="editValue"
-        class="bg-(--surface-card) dark:bg-(--surface-sunken) px-3 py-1"
-        @blur="handleBlur"
-        @keyup.enter="inputRef?.blur()"
-      />
-    </div>
+    </template>
   </div>
 </template>
 
@@ -63,39 +56,31 @@ const handleBlur = () => {
 <style scoped>
 @reference "tailwindcss";
 
-.setting-text-container {
-  /* === 1. 颜色变量 (对接 RoomPage.vue) === */
-  --st-bg: var(--surface-elevated); /* 容器背景色 */
-  --st-border: var(--border-base); /* 容器边框色 */
+.setting-text-row {
+  /* === 1. 颜色变量 === */
   --st-title-color: var(--text-main); /* 标题文字颜色 */
   --st-action-color: var(--brand-text); /* 操作按钮颜色 */
-  --st-value-color: var(--text-main); /* 展示值文字颜色 */
+  --st-value-color: var(--text-secondary); /* 展示值文字颜色 */
 
-  @apply p-4 rounded-xl border transition-all;
-  background-color: var(--st-bg);
-  border-color: var(--st-border);
-}
-
-.setting-text-header {
-  @apply flex items-center justify-between mb-2;
+  @apply flex min-h-13 items-center gap-3 px-3.5 py-3;
 }
 
 .setting-text-title {
-  @apply font-bold;
+  @apply shrink-0 text-sm font-bold;
   color: var(--st-title-color);
 }
 
-.setting-text-action {
-  @apply text-xs font-bold hover:underline;
-  color: var(--st-action-color);
-}
-
-.setting-text-body {
-  @apply text-sm font-medium text-left;
-}
-
-.setting-text-display {
-  @apply py-1;
+.setting-text-value {
+  @apply min-w-0 flex-1 truncate text-right text-sm font-medium;
   color: var(--st-value-color);
+}
+
+.setting-text-value.is-empty {
+  color: var(--text-sub);
+}
+
+.setting-text-action {
+  @apply shrink-0 text-xs font-bold hover:underline;
+  color: var(--st-action-color);
 }
 </style>
