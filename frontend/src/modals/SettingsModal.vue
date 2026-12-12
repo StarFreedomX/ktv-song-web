@@ -59,6 +59,12 @@
           </SettingGroup>
 
           <SettingCollapse title="进阶设置">
+            <SettingSwitch
+              title="主机模式"
+              description="切歌时自动打开当前歌曲链接"
+              :model-value="cfg.hostMode"
+              @update:model-value="(val) => update('hostMode', val)"
+            />
             <SettingSegment
               title="同步模式"
               description="推荐使用 WebSocket (ws)"

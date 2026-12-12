@@ -279,7 +279,6 @@ const markRoomNotFound = session.bindSync({
 
     <RoomHeader
       v-show="activePage === 'control'"
-      v-model:host-mode="settings.hostMode"
       :room-id="roomId"
       :room-uuid="roomUuid"
       :sync-status="currentSync"

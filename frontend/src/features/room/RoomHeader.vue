@@ -16,7 +16,6 @@ const props = defineProps<{
   syncStatus: RoomSyncStatus;
 }>();
 
-const hostMode = defineModel<boolean>("hostMode", { required: true });
 const emit = defineEmits<{
   "go-home": [];
   "open-favorites": [];
@@ -107,21 +106,7 @@ const openHelp = () => {
       <h1 @click="emit('go-home')" class="brand-title cursor-pointer">
         karalive
       </h1>
-      <div class="flex gap-2">
-        <button
-          @click="hostMode = !hostMode"
-          :class="['btn-host', hostMode ? 'active' : 'inactive']"
-        >
-          <span
-            :class="[
-              'dot-status',
-              hostMode
-                ? 'bg-green-400 animate-pulse'
-                : 'bg-(--switch-track-off)',
-            ]"
-          ></span>
-          主机模式 {{ hostMode ? "ON" : "OFF" }}
-        </button>
+      <div class="flex items-center gap-2">
         <button
           type="button"
           aria-label="我的收藏"
@@ -225,27 +210,11 @@ const openHelp = () => {
   color: var(--text-on-brand);
 }
 
-.btn-host {
-  @apply px-3 py-2 rounded-xl border transition text-[10px] font-black flex items-center gap-1.5;
-}
-.btn-host.active {
-  @apply text-(--text-on-brand) shadow-md;
-  background-color: var(--brand-solid);
-  border-color: var(--brand-solid);
-}
-.btn-host.inactive {
-  @apply bg-(--surface-card) border-(--border-base) text-(--text-sub);
-}
-
 .btn-icon {
   @apply p-2 bg-(--surface-card) rounded-xl shadow-sm border border-(--border-base) text-(--text-secondary) transition;
 }
 .btn-icon:hover {
   color: var(--brand-text);
-}
-
-.dot-status {
-  @apply w-1.5 h-1.5 rounded-full;
 }
 
 .sync-label {
