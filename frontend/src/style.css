@@ -225,7 +225,9 @@
   animation: spinOneTurn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-html {
+/* html 和 body 同时裁剪，避免待唱卡片横移时撑大移动端布局视口。 */
+html,
+body {
   overflow-x: clip;
 }
 
