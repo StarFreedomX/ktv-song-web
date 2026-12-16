@@ -29,8 +29,9 @@ const longestNonDecreasingIndices = (values: number[]) => {
 
 /**
  * 轮流插入的位置。每首待唱的轮次是同一点歌人排在它前面的待唱数，
- * 轮次不递减的最长子序列视为正常轮流顺序，手动挪前或挪后的歌不参与定位。
- * 新歌排在该顺序中最后一首轮次不超过它的歌之后，且不早于点歌人自己的待唱。
+ * 同一轮内按点歌人在待唱中首次出现的先后排，新点歌人排在最后。
+ * 按（轮次，先后）取最长不递减子序列视为正常轮流顺序，手动挪前或挪后的歌不参与定位。
+ * 新歌排在该顺序中最后一首不晚于它的歌之后，且不早于点歌人自己的待唱。
  * 没有点歌人的歌无法归属，追加到队尾。
  */
 export const getRotationInsertIndex = (
@@ -39,20 +40,26 @@ export const getRotationInsertIndex = (
 ) => {
   const singer = addedBy?.trim();
   if (!singer) return queued.length;
+  const names = queued.map((song) => song.addedBy?.trim() || "");
+  const seats = new Map<string, number>();
+  for (const name of [...names, singer])
+    if (name && !seats.has(name)) seats.set(name, seats.size);
+  const keyOf = (name: string, round: number) =>
+    round * seats.size + seats.get(name)!;
+
   const counts = new Map<string, number>();
   let ownLast = -1;
-  const rounds = queued.map((song, i) => {
-    const name = song.addedBy?.trim();
+  const keys = names.map((name, i) => {
     if (!name) return -1;
     if (name === singer) ownLast = i;
     const round = counts.get(name) ?? 0;
     counts.set(name, round + 1);
-    return round;
+    return keyOf(name, round);
   });
-  const round = counts.get(singer) ?? 0;
+  const key = keyOf(singer, counts.get(singer) ?? 0);
   let index = 0;
-  for (const i of longestNonDecreasingIndices(rounds)) {
-    if (rounds[i] > round) break;
+  for (const i of longestNonDecreasingIndices(keys)) {
+    if (keys[i] > key) break;
     index = i + 1;
   }
   return Math.max(index, ownLast + 1);

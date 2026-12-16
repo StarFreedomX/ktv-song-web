@@ -20,9 +20,14 @@ test("排在当前轮末尾，连续加歌会分摊到后续各轮", () => {
   expect(insert("abcabc", "a")).toBe("abcabcA");
 });
 
+test("同一轮内按点歌人首次出现的先后排", () => {
+  expect(insert("abb", "a")).toBe("abAb");
+  expect(insert("abbb", "a")).toBe("abAbb");
+});
+
 test("挪到队尾的歌不会把别人的新歌拖到它后面", () => {
   expect(insert("abcbcabcabcabd", "e")).toBe("abcEbcabcabcabd");
-  expect(insert("abcbcabcabcabd", "a")).toBe("abcbcabcabcabAd");
+  expect(insert("abcbcabcabcabd", "a")).toBe("abcbcabcabcaAbd");
   expect(insert("bcbcbcbcd", "a")).toBe("bcAbcbcbcd");
 });
 

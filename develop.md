@@ -155,7 +155,7 @@ node scripts/mock-remote-app.mjs http://localhost:5526 demo phone-abc "客厅手
 
 ### 歌单接口兼容性
 
-- **加歌方式**：`addSong` 和 `addSongs` 可传 `insertMode`。`rotation`（默认）按点歌人轮流插入：每首待唱的轮次是同一点歌人排在它前面的待唱数，取轮次不递减的最长子序列作为正常顺序，新歌排在其中最后一首轮次不超过它的歌之后，且不早于点歌人自己的待唱；没有 `addedBy` 的歌追加到队尾。`tail` 追加到队尾。其他值返回 `{ success: false, msg }`。
+- **加歌方式**：`addSong` 和 `addSongs` 可传 `insertMode`。`rotation`（默认）按点歌人轮流插入：每首待唱的轮次是同一点歌人排在它前面的待唱数，同一轮内按点歌人在待唱中首次出现的先后排，新点歌人排最后；按（轮次，先后）取最长不递减子序列作为正常顺序，新歌排在其中最后一首不晚于它的歌之后，且不早于点歌人自己的待唱；没有 `addedBy` 的歌追加到队尾。`tail` 追加到队尾。其他值返回 `{ success: false, msg }`。
 - **追加歌曲**：新客户端调用 `POST /api/addSong`，无需传歌单 hash，位置由服务端按加歌方式决定，成功响应的 `index` 是新歌在待唱中的位置。每次提交生成唯一 `request-id` 并在重试时复用，可在去重窗口内防止重复添加；`request-id` 最长 40 个字符，建议使用标准 UUID。
 - **批量追加**用 `POST /api/addSongs?roomId=...`，传 JSON `{ songs: Song[], insertMode? }`。每批 1–20 首，每首须有 `id`、`title` 和 `url`，可选 `addedBy`。歌曲按提交顺序逐首按加歌方式插入。房间已有的 ID 和批次内重复出现的 ID 会跳过，同一链接仍可用不同 ID 再点。成功返回 `{ success: true, hash, addedIds, skippedIds }`。任一首没通过校验时整批不入队，返回 `{ success: false, index, msg }`，`index` 从 0 开始。重试沿用原歌曲 ID。
 - **请求去重**：所有 POST 接口都可带 `request-id`，重试时复用。去重窗口内同一 `request-id` 只执行一次，重试返回首次响应并附加 `duplicated: true`；首次请求仍在处理时返回 `{ success: false, duplicated: true, pending: true }`，稍后用同一 `request-id` 重试即可。首次请求出错或返回 5xx 时不占用该 `request-id`，可直接重试。
