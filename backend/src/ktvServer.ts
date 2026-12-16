@@ -18,6 +18,7 @@ import {
   mergeBilibiliSearchVideos,
   normalizeBilibiliSearchVideo,
   normalizeSearchText,
+  resolveAcfunUrl,
   resolveBilibiliData,
   searchBilibiliKtvVideos,
   sortBilibiliSearchVideos,
@@ -318,7 +319,31 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     return lists;
   };
 
-  // 新旧歌曲接口共用解析与校验，保持 B 站链接和分 P 处理一致。
+  // 链接预览和歌单写入使用相同的分 P 和错误处理规则。
+  const resolveSongLink = async (
+    link: string,
+  ): Promise<{ url: string; pNum?: number } | { error: string }> => {
+    try {
+      const acfunUrl = await resolveAcfunUrl(link);
+      if (acfunUrl) return { url: acfunUrl };
+    } catch (error) {
+      return {
+        error: error instanceof Error ? error.message : "A 站链接解析失败",
+      };
+    }
+
+    if (
+      link.startsWith("bilibili://") ||
+      isBilibiliUrl(link) ||
+      link.match(/BV[a-zA-Z0-9]{10}/i)
+    ) {
+      const biliData = await resolveBilibiliData(link);
+      if (biliData) return biliData;
+    }
+    return { url: link };
+  };
+
+  // 新旧歌曲接口共用链接解析与校验。
   const prepareSong = async (song: Song): Promise<string | null> => {
     // 链接归一化：非 http/https/bilibili 开头自动补 https://；纯 BV/av 号转成 B 站视频链接
     if (song && typeof song.url === "string") {
@@ -329,29 +354,13 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     const songError = validateSong(song);
     if (songError) return songError;
 
-    // 如果是 B 站链接
-    if (
-      song &&
-      song.url &&
-      (song.url.startsWith("bilibili://") ||
-        isBilibiliUrl(song.url) ||
-        song.url.match(/BV[a-zA-Z0-9]{10}/i))
-    ) {
-      const biliData = await resolveBilibiliData(song.url);
-      if (biliData) {
-        // 更新 URL
-        song.url = biliData.url;
-        if (!song.title) {
-          song.title = `${song.title}${biliData.pNum ? `(p${biliData.pNum})` : ""}`;
-        }
-      }
+    const resolved = await resolveSongLink(song.url);
+    if ("error" in resolved) return resolved.error;
+    song.url = resolved.url;
+    if (!song.title && resolved.pNum) {
+      song.title = `${song.title}(p${resolved.pNum})`;
     }
-
-    // 解析后再次校验（B站解析可能改写 url / 追加分P到标题）
-    const finalSongError = validateSong(song);
-    if (finalSongError) return finalSongError;
-
-    return null;
+    return validateSong(song);
   };
 
   const publishRoomOperation = (
@@ -1113,7 +1122,7 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     }
   });
 
-  // 解析 B 站视频、番剧和分享短链接。
+  // 解析 A 站视频链接、B 站视频、番剧和分享短链接。
   router.post("/api/parseLink", async (koaCtx) => {
     const { link: rawLink } = (koaCtx.request.body || {}) as { link?: unknown };
     if (typeof rawLink !== "string") {
@@ -1121,22 +1130,13 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
       koaCtx.body = { success: false, msg: "链接不能为空" };
       return;
     }
-    let link = rawLink.trim();
+    const link = rawLink.trim();
     ktvLogger.debug("parse link: ", link);
-    // 如果是 B 站链接
-    if (
-      link &&
-      (link.startsWith("bilibili://") ||
-        isBilibiliUrl(link) ||
-        link.match(/BV[a-zA-Z0-9]{10}/i))
-    ) {
-      const biliData = await resolveBilibiliData(link);
-      if (biliData) {
-        // 更新 URL
-        link = biliData.url;
-      }
-    }
-    koaCtx.body = { success: true, link };
+    const resolved = await resolveSongLink(link);
+    koaCtx.body =
+      "error" in resolved
+        ? { success: false, msg: resolved.error }
+        : { success: true, link: resolved.url };
   });
 
   router.get("/api/bilibiliSearch", async (koaCtx) => {

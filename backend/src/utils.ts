@@ -38,6 +38,70 @@ function parseHttpUrl(inputUrl: string): URL | null {
   }
 }
 
+function acfunVideoList(html: string): { id: string | number }[] | null {
+  const assignment = /window\.videoInfo\s*=\s*(?=\{)/.exec(html);
+  if (!assignment) return null;
+
+  // 页面还有其他脚本。只截取赋值的对象，跳过字符串里的括号和转义字符。
+  const start = assignment.index + assignment[0].length;
+  let depth = 0;
+  let quoted = false;
+  for (let i = start; i < html.length; i++) {
+    const char = html[i];
+    if (quoted && char === "\\") {
+      i++;
+    } else if (char === '"') {
+      quoted = !quoted;
+    } else if (!quoted && char === "{") {
+      depth++;
+    } else if (!quoted && char === "}") {
+      depth--;
+      if (depth === 0) {
+        const { videoList } = JSON.parse(html.slice(start, i + 1));
+        return Array.isArray(videoList) ? videoList : null;
+      }
+    }
+  }
+  return null;
+}
+
+async function resolveAcfunUrl(inputUrl: string): Promise<string | null> {
+  const url = parseHttpUrl(inputUrl);
+  if (!url || url.username || url.password || url.port) return null;
+
+  if (url.hostname === "m.acfun.cn" && /^\/v\/?$/.test(url.pathname)) {
+    const id = url.searchParams.get("ac");
+    if (!id || !/^[1-9]\d*$/.test(id)) return null;
+    const videoUrl = `https://www.acfun.cn/v/ac${id}`;
+    const vid = url.searchParams.get("vid");
+    if (vid === null) return videoUrl;
+    if (!/^[1-9]\d*$/.test(vid)) throw new Error("A 站分 P 编号无效");
+
+    let parts;
+    try {
+      const { data } = await axios.get<string>(videoUrl, {
+        timeout: 10000,
+        maxRedirects: 0,
+        maxContentLength: 4 * 1024 * 1024,
+        responseType: "text",
+        headers: { "User-Agent": "Mozilla/5.0" },
+      });
+      parts = acfunVideoList(data);
+    } catch {
+      throw new Error("无法读取 A 站分 P 列表，请稍后重试");
+    }
+    if (!parts?.length) throw new Error("A 站页面缺少分 P 列表");
+    const index = parts.findIndex((part) => String(part?.id) === vid);
+    if (index === -1) throw new Error("A 站视频中找不到指定的分 P");
+    return index === 0 ? videoUrl : `${videoUrl}_${index + 1}`;
+  }
+
+  if (url.hostname !== "acfun.cn" && url.hostname !== "www.acfun.cn")
+    return null;
+  const video = url.pathname.match(/^\/v\/(ac[1-9]\d*(?:_[1-9]\d*)?)\/?$/);
+  return video ? `https://www.acfun.cn/v/${video[1]}` : null;
+}
+
 function isBilibiliHost(hostname: string) {
   const normalizedHostname = hostname.toLowerCase();
   return (
@@ -1183,6 +1247,7 @@ export {
   mergeBilibiliSearchVideos,
   normalizeBilibiliSearchVideo,
   normalizeSearchText,
+  resolveAcfunUrl,
   resolveBilibiliData,
   scoreBilibiliSearchVideo,
   searchBilibiliKtvVideos,

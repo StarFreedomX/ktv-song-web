@@ -38,6 +38,14 @@ describe("validateSong", () => {
       validateSong({ ...validSong, id: "s-abc123", addedBy: undefined }),
     ).toBeNull();
   });
+  test("A 站手机分享链接和网页分 P 链接都能通过歌曲校验", () => {
+    for (const url of [
+      "https://m.acfun.cn/v/?ac=35558093&sid=abc",
+      "https://www.acfun.cn/v/ac35558093_10",
+    ]) {
+      expect(validateSong({ ...validSong, url })).toBeNull();
+    }
+  });
   test("拒绝缺失或非法字段", () => {
     expect(validateSong(null)).not.toBeNull();
     expect(validateSong([])).not.toBeNull();
