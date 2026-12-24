@@ -106,9 +106,7 @@ const openHelp = () => {
 <template>
   <header class="mb-6">
     <div class="flex justify-between items-start">
-      <h1 @click="emit('go-home')" class="brand-title cursor-pointer">
-        karalive
-      </h1>
+      <h1 @click="emit('go-home')" class="brand-title">karalive</h1>
       <div class="flex items-center gap-1 min-[360px]:gap-2">
         <button
           type="button"
@@ -197,7 +195,7 @@ const openHelp = () => {
 @reference "tailwindcss";
 
 .brand-title {
-  @apply text-2xl font-black transition-colors min-[360px]:text-3xl;
+  @apply cursor-pointer text-2xl font-black transition-colors min-[360px]:text-3xl;
   color: var(--brand-text);
 }
 

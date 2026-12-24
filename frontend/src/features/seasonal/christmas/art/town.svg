@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="216" viewBox="0 0 1024 216" shape-rendering="crispEdges">
+  <!-- 上半幅是站台，下半幅是广场。两边共用一套街景。 -->
+  <style>
+    svg {
+      --sky: #6da8e4; --haze: #c2c7f0; --dusk: #ffbdc7; --horizon: #ffefa9;
+      --ridge: #c69fce; --distant: #9496ba; --outline: #62557c;
+      --wall: #bd7590; --side: #915d86; --roof: #bbc3e9; --snow: #fffafc;
+      --pine: #21667a; --branch: #4a98a4; --shade: #344b72;
+      --bank: #e1dffa; --ground: #fcfaff; --shadow: #cbd6f2;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --sky: #101332; --haze: #404589; --dusk: #a56b9c; --horizon: #ff9a81;
+        --ridge: #6967a0; --distant: #454679; --outline: #282347;
+        --wall: #615080; --side: #423256; --roof: #7d94cf; --snow: #c6dcff;
+        --pine: #23416b; --branch: #416c9e; --shade: #28265b;
+        --bank: #7c90cc; --ground: #8296d4; --shadow: #6075aa;
+      }
+    }
+  </style>
+  <defs>
+    <clipPath id="station">
+      <rect width="1024" height="108"/>
+    </clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="var(--sky)"/>
+      <stop offset=".41" stop-color="var(--haze)"/>
+      <stop offset=".74" stop-color="var(--dusk)"/>
+      <stop offset="1" stop-color="var(--horizon)"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffed9d" stop-opacity=".8"/>
+      <stop offset=".45" stop-color="#ffbe67" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#ffb342" stop-opacity="0"/>
+    </radialGradient>
+    <g id="spark">
+      <circle r="6" fill="url(#glow)"/>
+      <path fill="#ffedab" d="M-2 0h5v1h-5zM0-3h1v7H0z"/>
+      <path fill="white" d="M0 0h1v1H0z"/>
+    </g>
+    <pattern id="stars" width="132" height="58" patternUnits="userSpaceOnUse">
+      <path fill="#fff" d="M3 8h1v1H3zM15 26h1v1h-1zM25 15h1v1h-1zM34 51h1v1h-1zM40 22h1v1h-1zM46 5h1v1h-1zM58 46h1v1h-1zM64 11h1v1h-1zM81 27h1v1h-1zM86 43h1v1h-1zM90 18h1v1h-1zM99 7h1v1h-1zM110 31h1v1h-1zM120 55h1v1h-1zM129 18h1v1h-1z"/>
+      <path fill="#fff" opacity=".6" d="M4 42h1v1H4zM8 32h1v1H8zM23 5h1v1h-1zM31 35h1v1h-1zM43 45h1v1h-1zM49 25h1v1h-1zM52 28h1v1h-1zM73 41h1v1h-1zM75 3h1v1h-1zM94 52h1v1h-1zM102 25h1v1h-1zM117 44h1v1h-1zM121 8h1v1h-1zM125 27h1v1h-1z"/>
+    </pattern>
+    <g id="window">
+      <rect width="5" height="6" fill="var(--outline)"/>
+      <path fill="#ff974d" d="M1 1h3v4H1z"/>
+      <path fill="#ffe197" d="M1 2h3v3H1z"/>
+      <circle cx="2" cy="3" r="6" fill="url(#glow)" opacity=".55"/>
+    </g>
+    <g id="house">
+      <rect x="-10" y="-16" width="20" height="16" fill="var(--wall)"/>
+      <path fill="var(--side)" d="M-10-16h3V0h-3zM6-23h3v10H6zM2-9h5v9H2z"/>
+      <path fill="var(--outline)" d="M-12-16h24v3h-24zM-10-18h20v2h-20zM-7-20H7v2H-7zM-4-22h8v2h-8z"/>
+      <path fill="var(--roof)" d="M-12-17h24v2h-24zM-10-19h20v2h-20zM-7-21H7v2H-7zM-4-23h8v2h-8z"/>
+      <path fill="var(--snow)" d="M-12-18h4v2h-4zM-10-20h4v2h-4zM-7-22h4v2h-4zM-4-24h8v2h-8zM3-22h4v2H3zM6-20h4v2H6zM9-18h3v2H9zM6-24h4v2H6z"/>
+      <use href="#window" x="-6" y="-10"/>
+      <use href="#window" x="-2" y="-18"/>
+    </g>
+    <g id="inn">
+      <path fill="var(--side)" d="M-10-19h20V0h-20z"/>
+      <path fill="var(--outline)" d="M-12-20h24v3h-24zM-6-16h4v4h-4zM2-8h4v8H2z"/>
+      <path fill="var(--roof)" d="M-12-22h24v3h-24zM-10-25h20v3h-20z"/>
+      <path fill="var(--snow)" d="M-12-23h24v2h-24zM-10-26h20v4h-20zM3-28h3v5H3z"/>
+      <use href="#window" x="2" y="-16"/>
+      <use href="#window" x="-6" y="-8"/>
+    </g>
+    <g id="fir">
+      <path fill="var(--shade)" d="M-2 0v-5h-9v-3h2v-4h2v-4h-1v-3h2v-4h2v-4h-2v-2h2v-4h2v-4h1v-3h2v3h1v4h2v4h2v2H4v4h2v4h2v3H7v4h2v4h2v3H2v5z"/>
+      <path fill="var(--pine)" d="M-5-29h10v2H-5zM-7-19H7v3H-7zM-9-9H9v3H-9z"/>
+      <path fill="var(--branch)" d="M-3-33h6v4h-6zM-5-23H5v4H-5zM-7-13H7v4H-7z"/>
+      <path fill="var(--roof)" d="M-4-32h8v2h-8zM-5-23H5v2H-5zM-7-14H7v3H-7z"/>
+      <path fill="var(--snow)" d="M-1-40h2v4h1v3h2v2h-7v-3h1v-3h1zM-5-23h2v-2h2v-1h3v2h2v2h-9zM-7-14h3v-1h3v-1h3v1h2v1h2v2h-13z"/>
+    </g>
+    <g id="tree">
+      <use href="#fir"/>
+      <path fill="#ff405a" d="M-3-29h2v2h-2zM3-20h2v2H3zM-7-11h2v2h-2zM1-9h2v2H1z"/>
+      <path fill="#ffd376" d="M1-30h2v2H1zM-5-20h2v2h-2zM-1-18h2v2h-2zM-3-10h2v2h-2zM5-11h2v2H5z"/>
+      <use href="#spark" y="-40"/>
+    </g>
+    <g id="lamp">
+      <path fill="var(--outline)" d="M0 0v-23h-3v-7h-1v-1h3v-2h1v-2h1v2h1v2h3v1H4v7H1V0zM-2-2h5v2h-5z"/>
+      <path fill="#f34c5a" d="M-2-21h5v2h-5z"/>
+      <path fill="var(--snow)" d="M-3-32h6v1h-6z"/>
+      <rect x="-2" y="-29" width="5" height="5" fill="#ffe484"/>
+      <circle cy="-27" r="14" fill="url(#glow)"/>
+    </g>
+    <pattern id="street" width="128" height="64" patternUnits="userSpaceOnUse">
+      <use href="#house" x="8" y="64"/>
+      <use href="#house" x="136" y="64"/>
+      <use href="#inn" x="29" y="64"/>
+      <use href="#fir" transform="translate(42 67) scale(.81)"/>
+      <use href="#house" x="55" y="64"/>
+      <use href="#inn" x="77" y="64"/>
+      <use href="#house" x="99" y="64"/>
+      <use href="#fir" transform="translate(115 67) scale(.95)"/>
+    </pattern>
+    <pattern id="grove" width="210" height="72" patternUnits="userSpaceOnUse">
+      <use href="#fir" transform="translate(9 76) scale(.91)"/>
+      <use href="#fir" transform="translate(22 77) scale(1.3)"/>
+      <use href="#fir" transform="translate(36 75) scale(.7)"/>
+      <use href="#fir" transform="translate(53 79) scale(1.55)"/>
+      <use href="#fir" transform="translate(66 74) scale(.61)"/>
+      <use href="#fir" transform="translate(82 71) scale(1.16)"/>
+      <use href="#fir" transform="translate(95 77) scale(.78)"/>
+      <use href="#fir" transform="translate(104 78) scale(1.38)"/>
+      <use href="#fir" transform="translate(126 79) scale(.92)"/>
+      <use href="#fir" transform="translate(141 73) scale(.62)"/>
+      <use href="#fir" transform="translate(151 78) scale(1.19)"/>
+      <use href="#fir" transform="translate(172 71) scale(.82)"/>
+      <use href="#fir" transform="translate(183 80) scale(1.25)"/>
+      <use href="#fir" transform="translate(200 77) scale(.77)"/>
+    </pattern>
+  </defs>
+
+  <!-- 车站 -->
+  <g clip-path="url(#station)">
+    <rect width="1024" height="108" fill="url(#sky)"/>
+    <rect width="1024" height="83" fill="url(#stars)"/>
+    <circle cx="552" cy="32" r="42" fill="url(#glow)" opacity=".52"/>
+    <path fill="#fff6cf" d="M548 21h8v1h3v2h2v3h2v10h-2v3h-3v2h-3v1h-7v-1h-3v-2h-2v-3h-2V27h2v-3h2v-2h3z"/>
+    <path fill="#fff4e4" opacity=".48" d="M474 24h4v-2h5v-2h6v-2h6v-1h-7v2h-6v2h-5v2h-3zM503 64h39v1h-39zM412 52h31v1h-31zM562 43h47v1h-47z"/>
+    <use href="#spark" x="58" y="28"/>
+    <use href="#spark" x="134" y="53"/>
+    <use href="#spark" x="175" y="14"/>
+    <use href="#spark" x="231" y="36"/>
+    <use href="#spark" x="298" y="51"/>
+    <use href="#spark" x="356" y="15"/>
+    <use href="#spark" x="418" y="31"/>
+    <use href="#spark" x="473" y="24"/>
+    <use href="#spark" x="523" y="11"/>
+    <use href="#spark" x="599" y="35"/>
+    <use href="#spark" x="656" y="21"/>
+    <use href="#spark" x="693" y="56"/>
+    <use href="#spark" x="761" y="9"/>
+    <use href="#spark" x="797" y="41"/>
+    <use href="#spark" x="888" y="28"/>
+    <use href="#spark" x="940" y="51"/>
+    <use href="#spark" x="982" y="16"/>
+    <path fill="var(--ridge)" d="M0 70h370v6h27v-7h13v-2h28v6h19v-3h17v-3h20v3h8v3h14v2h23v-4h31v-5h38v4h18v3h398v35H0z"/>
+    <path fill="var(--distant)" d="M0 81h473v-2h10v-4h9v4h7v5h14v-5h8v-3h22v-2h14v6h467v28H0z"/>
+    <g transform="translate(0 43)">
+      <path fill="url(#grove)" d="M0 0h411v64H0zM616 0h408v64H616z"/>
+      <path fill="url(#street)" d="M0 34h468v30H0zM558 34h466v30H558z"/>
+    </g>
+    <g transform="translate(451 105)">
+      <path fill="var(--outline)" d="M-9 0v-38h2v-8h2v-4h2v-5h2v-6h2v6h2v5h2v4h2v8h2V0z"/>
+      <path fill="var(--wall)" d="M-7-36H7V0H-7zM-6-43H6v5H-6z"/>
+      <path fill="var(--snow)" d="M-10-38h20v2h-20zM-10-45h20v2h-20zM-9-21H9v1H-9z"/>
+      <path fill="#ffd383" d="M-5-43h2v5h-2zM-1-43h2v5h-2zM3-43h2v5H3z"/>
+      <circle cy="-28" r="6" fill="#ffedb1" stroke="var(--outline)"/>
+      <path d="M0-32v4l3 2" stroke="#513947" fill="none"/>
+      <use href="#spark" y="-62"/>
+      <use href="#window" x="-5" y="-17"/>
+      <use href="#window" x="1" y="-17"/>
+    </g>
+    <use href="#fir" x="420" y="108"/>
+    <use href="#house" x="433" y="108"/>
+    <use href="#fir" transform="translate(442 108) scale(.56)"/>
+    <use href="#house" x="454" y="117"/>
+    <use href="#fir" transform="translate(469 105) scale(.32)"/>
+    <use href="#fir" transform="translate(485 106) scale(.47)"/>
+    <use href="#fir" transform="translate(542 106) scale(.54)"/>
+    <use href="#fir" transform="translate(562 106) scale(.68)"/>
+    <use href="#lamp" x="464" y="105"/>
+    <use href="#lamp" x="558" y="105"/>
+    <use href="#tree" transform="translate(576 110) scale(1.44)"/>
+    <use href="#fir" transform="translate(594 110) scale(.88)"/>
+    <use href="#house" x="609" y="106"/>
+    <path fill="var(--roof)" d="M0 106h1024v2H0z"/>
+    <path fill="var(--snow)" d="M0 105h1024v2H0z"/>
+  </g>
+  <!-- 广场 -->
+  <g transform="translate(0 108)">
+    <rect width="1024" height="108" fill="url(#stars)" opacity=".22"/>
+    <rect width="1024" height="53" fill="url(#grove)" opacity=".36"/>
+    <g transform="translate(0 -9)">
+      <path d="M0 39h1024v26H0z" fill="var(--ridge)"/>
+      <rect width="1024" height="64" fill="url(#street)"/>
+    </g>
+    <path fill="var(--bank)" d="M0 54h415v-2h79v3h48v-3h79v2h403v54H0z"/>
+    <path fill="var(--snow)" d="M0 64h442v1h22v-2h29v-1h35v3h35v2h31v-4h430v45H0z"/>
+    <path fill="var(--ground)" d="M0 85h450v5h32v-2h21v-2h29v-1h43v8h449v15H0z"/>
+    <g transform="translate(0 36)">
+      <path fill="url(#grove)" d="M0 0h438v72H0zM588 0h436v72H588z"/>
+    </g>
+    <use href="#tree" transform="translate(418 111) scale(1.94)"/>
+    <use href="#fir" transform="translate(606 111) scale(2.02)"/>
+    <use href="#lamp" transform="translate(451 95) scale(1.26)"/>
+    <use href="#lamp" transform="translate(573 95) scale(1.26)"/>
+    <path fill="var(--shadow)" d="M462 98h24v3h-24zM500 101h24v3h-24zM538 98h24v3h-24z"/>
+  </g>
+</svg>

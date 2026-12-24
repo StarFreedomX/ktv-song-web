@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import { seasonalDecorations } from "@/features/seasonal/seasonalTheme";
 import NowPlayingCard from "@/features/room/NowPlayingCard.vue";
 import FloatingSongActions from "@/modals/FloatingSongActions.vue";
 import HistoryList from "@/modals/HistoryList.vue";
@@ -43,7 +44,15 @@ watch(activeTab, (val) => localStorage.setItem("ktv_active_tab", val));
       :song="singing"
       @open="emit('go-to', $event)"
       @edit="emit('edit', $event)"
-    />
+    >
+      <component
+        :is="seasonalDecorations.nowPlaying"
+        v-if="seasonalDecorations?.nowPlaying"
+        :song="singing"
+        :queue="queueList"
+        :sung-count="historyList.length"
+      />
+    </NowPlayingCard>
 
     <div class="segmented-track tab-container">
       <div

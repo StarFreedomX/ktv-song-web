@@ -1,157 +1,97 @@
 <script setup lang="ts">
-import "./christmas.css";
-
-const FLAKE_COUNT = 34;
-const between = (min: number, max: number) => min + Math.random() * (max - min);
-
-const flakes = Array.from({ length: FLAKE_COUNT }, (_, index) => {
-  const crystal = index % 3 === 0;
-  const fall = between(13, 24);
-  return {
-    crystal,
-    pink: index % 4 === 0,
-    fall: {
-      left: `${((index + Math.random()) / FLAKE_COUNT) * 100}%`,
-      animationDuration: `${fall}s`,
-      animationDelay: `${-between(0, fall)}s`,
-    },
-    sway: {
-      width: `${crystal ? between(12, 18) : between(4, 8)}px`,
-      opacity: between(0.55, 1),
-      animationDuration: `${between(4, 7)}s`,
-      animationDelay: `${-between(0, 7)}s`,
-    },
-  };
-}).sort(() => Math.random() - 0.5);
+import TramCar from "./TramCar.vue";
+import cat from "./art/cat.svg";
+import rabbit from "./art/rabbit.svg";
+import penguin from "./art/penguin.svg";
 </script>
 
 <template>
-  <div class="christmas-scene" aria-hidden="true">
-    <div class="christmas-lights">
-      <div class="lights"></div>
-      <div class="lights lights-glow-a"></div>
-      <div class="lights lights-glow-b"></div>
+  <div class="station" aria-hidden="true">
+    <div class="platform">
+      <TramCar :passengers="[cat, rabbit, penguin]" />
     </div>
-    <div
-      v-for="(flake, index) in flakes"
-      :key="index"
-      class="flake"
-      :class="{ pink: flake.pink }"
-      :style="flake.fall"
-    >
-      <svg viewBox="-13 -13 26 26" :style="flake.sway">
-        <g v-if="flake.crystal">
-          <path
-            v-for="angle in [0, 60, 120, 180, 240, 300]"
-            :key="angle"
-            d="M0 0V-12M-3.5-10 0-6.5 3.5-10"
-            :transform="`rotate(${angle})`"
-          />
-        </g>
-        <circle v-else r="12" />
-      </svg>
+  </div>
+  <div class="bridge" aria-hidden="true"></div>
+  <div class="village" aria-hidden="true">
+    <div class="square">
+      <img src="./art/kasumi.svg" alt="" />
+      <img src="./art/haruka.svg" alt="" />
+      <img src="./art/honoka.svg" alt="" />
     </div>
   </div>
 </template>
 
 <style scoped>
-/* 与页面底纹同层，位于所有内容之下。 */
-.christmas-scene {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
+/* 两侧装饰和房间卡片共用网格，报错时也能随卡片高度调整。 */
+.station,
+.bridge,
+.village {
+  grid-column: 1;
+  width: 100vw;
   pointer-events: none;
+  overflow: hidden;
 }
 
-.christmas-lights {
-  transition: translate 0.3s ease;
+.station {
+  grid-row: 1;
+  /* 电车宽高比不参与网格的行高计算。 */
+  contain: size;
+  display: flex;
+  align-items: end;
+  background-color: light-dark(#6da8e4, #101332);
 }
 
-.lights {
+/* town.svg 上半幅是站台，下半幅是广场，两者各高 108 格。 */
+.platform,
+.square {
+  background: url("./art/town.svg") center top / auto 200% repeat-x;
+}
+
+.platform {
+  width: 100%;
+  height: clamp(108px, 100%, min(66vw, 310px));
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+
+.platform svg {
+  height: calc(100% * 36 / 108);
+  translate: 0 calc(-100% * 3 / 36);
+}
+
+.bridge {
+  grid-row: 2;
+  background: url("./art/bridge.svg") center top repeat-x;
+  mask-image: linear-gradient(#0006, transparent 38%);
+}
+
+.village {
+  grid-row: 3;
+  container-type: size;
+  position: relative;
+}
+
+.square {
+  /* 一格像素的显示尺寸同时受可用宽度和卡片下方的高度限制。 */
+  --unit: min(0.55cqw, 1.14cqh, 2px);
   position: absolute;
-  inset: 0 0 auto;
-  height: 30px;
-  background: url("./art/lights.svg") top center repeat-x;
+  inset: auto 0 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: calc(8 * var(--unit));
+  height: calc(108 * var(--unit));
+  background-position: center bottom;
 }
 
-.lights-glow-a {
-  background-image: url("./art/lights-glow-a.svg");
-  animation: glow 3.6s ease-in-out infinite alternate;
+.square img {
+  width: calc(30 * var(--unit));
+  aspect-ratio: 30 / 42;
+  margin-bottom: calc(8 * var(--unit));
 }
 
-.lights-glow-b {
-  background-image: url("./art/lights-glow-b.svg");
-  animation: glow 3.6s ease-in-out -3.6s infinite alternate;
-}
-
-.flake {
-  position: absolute;
-  top: -20px;
-  color: light-dark(#b9d8f3, rgba(214, 232, 250, 0.38));
-  animation: fall linear infinite;
-  will-change: transform;
-}
-
-.flake.pink {
-  color: light-dark(#ffc0d5, rgba(255, 143, 179, 0.42));
-}
-
-.flake svg {
-  display: block;
-  animation: sway ease-in-out infinite alternate;
-}
-
-.flake path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.flake circle {
-  fill: currentColor;
-}
-
-@keyframes glow {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fall {
-  to {
-    transform: translateY(calc(100vh + 40px));
-  }
-}
-
-@keyframes sway {
-  from {
-    transform: translateX(-16px) rotate(-60deg);
-  }
-  to {
-    transform: translateX(16px) rotate(60deg);
-  }
-}
-
-@media (max-width: 640px) {
-  .flake:nth-child(n + 22) {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flake {
-    display: none;
-  }
-  .lights-glow-a,
-  .lights-glow-b {
-    animation: none;
-    opacity: 0.6;
-  }
+.square img:nth-child(2) {
+  margin-bottom: calc(5 * var(--unit));
 }
 </style>

@@ -1,8 +1,4 @@
 <template>
-  <component
-    :is="seasonalScene"
-    v-if="seasonalScene && route.name !== 'YearReport'"
-  />
   <div
     :class="[
       'mx-auto',
@@ -18,6 +14,5 @@
 
 <script setup lang="ts">
 import { useRoute } from "vue-router";
-import { seasonalScene } from "@/features/seasonal/seasonalTheme";
 const route = useRoute();
 </script>

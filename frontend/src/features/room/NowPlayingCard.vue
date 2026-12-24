@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { SquarePen } from "@lucide/vue";
+import SongOwner from "@/features/room/SongOwner.vue";
 import SongCardAction from "@/features/room/SongCardAction.vue";
 import type { Song } from "@/types/song";
 
@@ -26,14 +27,13 @@ const emit = defineEmits<{
       </span>
     </div>
     <div @click="song && emit('open', song)" class="now-playing-card group">
+      <slot />
       <div class="flex-1 min-w-0 pr-4">
         <div class="now-playing-title truncate">
           {{ song?.title || "暂无在播歌曲" }}
         </div>
         <div class="flex items-center gap-1.5 mt-1.5">
-          <span class="user-badge">
-            {{ song?.addedBy || "SYSTEM" }}
-          </span>
+          <SongOwner class="user-badge" :name="song?.addedBy" />
           <div class="url-text truncate">{{ song?.url || "" }}</div>
         </div>
       </div>

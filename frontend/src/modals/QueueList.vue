@@ -35,9 +35,11 @@
               {{ element.title }}
             </div>
             <div class="song-meta">
-              <span v-if="element.addedBy" class="user-tag">
-                {{ element.addedBy }}
-              </span>
+              <SongOwner
+                v-if="element.addedBy"
+                class="user-tag"
+                :name="element.addedBy"
+              />
               <div class="song-url">{{ element.url }}</div>
             </div>
           </div>
@@ -86,6 +88,7 @@ import {
 } from "@lucide/vue";
 import type { PropType } from "vue";
 import draggable from "vuedraggable";
+import SongOwner from "@/features/room/SongOwner.vue";
 import SongCardAction from "@/features/room/SongCardAction.vue";
 import type { QueueDragChange, QueueItem, Song } from "@/types/song";
 

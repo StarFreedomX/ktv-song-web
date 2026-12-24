@@ -10,9 +10,11 @@
           {{ element.title }}
         </div>
         <div class="song-meta">
-          <span v-if="element.addedBy" class="user-tag">
-            {{ element.addedBy }}
-          </span>
+          <SongOwner
+            v-if="element.addedBy"
+            class="user-tag"
+            :name="element.addedBy"
+          />
           <div class="song-url">{{ element.url }}</div>
         </div>
       </div>
@@ -48,6 +50,7 @@
 <script setup lang="ts">
 import { BookmarkCheck, BookmarkPlus, Plus, Undo2 } from "@lucide/vue";
 import { computed, type PropType } from "vue";
+import SongOwner from "@/features/room/SongOwner.vue";
 import SongCardAction from "@/features/room/SongCardAction.vue";
 import type { Song } from "@/types/song";
 

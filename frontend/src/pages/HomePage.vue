@@ -1,5 +1,9 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center p-4">
+  <div class="home-page min-h-screen flex items-center justify-center p-4">
+    <component
+      :is="seasonalDecorations.home"
+      v-if="seasonalDecorations?.home"
+    />
     <div class="page-surface home-card animate-pop w-full max-w-sm p-8">
       <header class="text-center mb-8">
         <BrandLogo as="h1" />
@@ -77,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import { seasonalDecorations } from "@/features/seasonal/seasonalTheme";
 import BrandLogo from "@/components/BrandLogo.vue";
 import TextField from "@/components/TextField.vue";
 import { ref } from "vue";

@@ -1,156 +1,160 @@
-/* 圣诞装饰：只画在原有元素的伪元素上，不改变布局和点击范围。 */
+:root[data-season="christmas"]:not(:has(.year-report)) {
+  --text-sub: light-dark(#6b718b, #b2b5cc);
+  --text-secondary: light-dark(#5b647e, #b7bcd3);
+  --text-muted: light-dark(#82859c, #a0a7c3);
+  --bg-page: light-dark(#fdf7ff, #171931);
+  --surface-card: light-dark(#fffeff, #24273f);
+  --surface-elevated: light-dark(#fffefe, #24263e);
+  --surface-float: light-dark(#fff, #252942);
+  --surface-thumb: light-dark(#fff, #3b3851);
+  --surface-card-subtle: light-dark(#f6f6fe, #25263e);
+  --surface-chip: light-dark(#eaeefb, #393958);
+  --border-base: light-dark(#e1dff2, #3d405e);
+  --border-strong: light-dark(#c9c4df, #535576);
+  --brand-surface: light-dark(#fff6f9, #36283f);
+  --brand-border: light-dark(#ffc1d4, #794365);
+  --brand-text: light-dark(#ef2464, #ff7b9f);
+  --room-code-bg: light-dark(#efeefa, #181a32);
+  --room-code-placeholder: light-dark(#595875, #9699bd);
+  --text-main: light-dark(#343851, #fff5fa);
+  --btn-rim: light-dark(#fff, #252742);
+  --btn-outline: light-dark(#e6dfeb, #504862);
+  --btn-secondary-depth: light-dark(#d6d5e7, #171a32);
+  --winter-sky: light-dark(#d7e8ff, #272c5d);
+  --winter-dusk: light-dark(#ffedf1, #3d3052);
+  --winter-base: light-dark(#fbf8ff, #171930);
+  --winter-snow: light-dark(#f5e8f4, #242947);
+  --winter-land: light-dark(#f4e7ff, #292748);
 
-[data-season="christmas"] body::before {
-  mask-image: url("./art/pattern.svg");
+  & body {
+    background-image: linear-gradient(
+      var(--winter-sky),
+      var(--winter-dusk) 150px,
+      var(--winter-base) 340px,
+      var(--winter-base) 65%,
+      var(--winter-snow)
+    );
+    background-attachment: fixed;
+  }
+
+  & body::before {
+    background-color: light-dark(#fffa, #bedaff45);
+    mask: url("./art/snow.svg") center top repeat;
+  }
+
+  & body:has(.home-page) {
+    padding-block: 0;
+    background-image: linear-gradient(
+      var(--winter-sky),
+      var(--winter-land) 42%,
+      var(--winter-base) 58%,
+      var(--winter-sky)
+    );
+  }
 }
 
-/* 标题上的圣诞帽 */
-[data-season="christmas"] :is(.brand-title, .brand-logo-name) {
-  position: relative;
-  width: fit-content;
-}
-
-[data-season="christmas"] :is(.brand-title, .brand-logo-name)::after {
-  position: absolute;
-  top: -0.19em;
-  right: -0.34em;
-  width: 0.86em;
-  height: 0.68em;
-  background: url("./art/hat.svg") center / contain no-repeat;
-  content: "";
-  rotate: 16deg;
-  pointer-events: none;
-}
-
-/* 歌曲库的搜索栏贴近页顶，彩灯往上收 */
-[data-season="christmas"] body:has(.room-library-active) .christmas-lights {
-  translate: 0 -5px;
-}
-
-/* 卡片和底部导航上沿的积雪 */
-[data-season="christmas"] :is(.now-playing-card, .home-card, .nav-container) {
-  --snow-inset: 10px;
-}
-
-[data-season="christmas"] :is(.now-playing-card, .home-card) {
-  position: relative;
-}
-
-[data-season="christmas"]
-  :is(.now-playing-card, .home-card, .nav-container)::before {
-  position: absolute;
-  top: -8px;
-  right: var(--snow-inset);
-  left: var(--snow-inset);
-  height: 17px;
-  /* 深色下压暗积雪 */
-  background: url("./art/snow-cap.svg") center / 100% 100% no-repeat
-    light-dark(#ffffff, #ccd6e1);
-  background-blend-mode: multiply;
-  mask: url("./art/snow-cap.svg") center / 100% 100% no-repeat;
-  content: "";
-  pointer-events: none;
+[data-season="christmas"] .home-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(55px, 1fr) auto minmax(55px, 1fr);
+  align-items: stretch;
+  justify-items: center;
+  min-height: 100dvh;
+  padding-block: 0;
 }
 
 [data-season="christmas"] .home-card {
-  --snow-inset: 2px;
-}
-
-[data-season="christmas"] .home-card::before {
-  top: -12px;
-  height: 20px;
-}
-
-[data-season="christmas"] .nav-container {
-  --snow-inset: -6px;
-}
-
-/* 弹窗上沿的积雪和冬青。弹窗会裁掉溢出的内容，边框图可以画到外面。 */
-:root[data-season="christmas"]
-  :is(.modal-container, .settings-modal-container, .parts-sheet) {
-  border-style: solid;
-  border-color: transparent;
-  border-image: url("./art/dialog-top.svg") 46 48 0 / 46px 48px 0 / 30px 6px 0
-    round;
-}
-
-/* 边框图会取代原来的边线，用阴影补回 */
-:root[data-season="christmas"]
-  :is(.modal-container, .settings-modal-container) {
+  grid-area: 2 / 1;
+  border-color: light-dark(#fffc, #62618880);
+  background: var(--surface-elevated);
   box-shadow:
-    0 0 0 1px var(--border-base),
-    0 25px 50px -12px rgb(0 0 0 / 0.25);
+    0 22px 42px -16px #24204c44,
+    0 4px 0 light-dark(#d5d5ee, #383755);
 }
 
-/* 抽屉贴着屏幕两侧，顶部要留出拖动条 */
-:root[data-season="christmas"] .parts-sheet {
-  border-image-outset: 36px 0 0;
-}
-
-/* 添加按钮变成挂球 */
-[data-season="christmas"] .add-button-slot::before {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  z-index: -1;
-  width: 22px;
-  height: 19px;
-  background: url("./art/ball-cap.svg") center / contain no-repeat;
+[data-season="christmas"] :is(.brand-title, .brand-logo-name)::after {
+  display: inline-block;
+  width: 0.86em;
+  aspect-ratio: 22 / 18;
+  /* 抵消帽子的占位，按小写字母的高度对齐，再让帽檐压住 e 的上沿。 */
+  margin: -1em 0 0 -0.86em;
+  vertical-align: 1ex;
+  translate: 0.34em 0.14em;
+  background: url("./art/hat.svg") center / contain no-repeat;
   content: "";
-  translate: -50%;
   pointer-events: none;
 }
 
-[data-season="christmas"] .add-button-slot > .action-btn-main::after {
-  position: absolute;
-  inset: 5px;
-  border: 3px solid transparent;
-  border-top-color: rgb(255 255 255 / 0.6);
-  border-radius: 50%;
-  content: "";
-  rotate: -42deg;
-  pointer-events: none;
+[data-season="christmas"] .now-playing-card {
+  position: relative;
+  box-shadow: 0 3px 0 light-dark(#f7dce869, #1c1934);
+}
+[data-season="christmas"] .song-card .user-tag {
+  color: light-dark(#51537b, #c9cce6);
 }
 
-/* 待唱为空时的圣诞树 */
+[data-season="christmas"] :is(.user-badge, .user-tag) {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-season="christmas"] :is(.user-badge, .user-tag) img {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 3px;
+  image-rendering: pixelated;
+  background: light-dark(#ffb270, #ffac63);
+  border-radius: 3px;
+}
+
+[data-season="christmas"] .queue-list-container .empty-state {
+  margin-top: 36px;
+  position: relative;
+}
+
 [data-season="christmas"] .queue-list-container .empty-state::before {
-  display: block;
-  width: 88px;
-  height: 104px;
-  margin: -32px auto 12px;
-  background: url("./art/tree.svg") center / contain no-repeat;
   content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + 8px);
+  translate: -50%;
+  width: 152px;
+  aspect-ratio: 84 / 51;
+  background: url("./art/bench.svg") center / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
-/* 拐杖糖条纹 */
-[data-season="christmas"] {
-  --candy-stripes: repeating-linear-gradient(
-    -55deg,
-    var(--brand-color) 0 6px,
-    light-dark(#ff94b7, #b8285a) 6px 12px
-  );
+@media (max-height: 705px) {
+  [data-season="christmas"] .queue-list-container .empty-state {
+    margin-top: 10px;
+  }
+  [data-season="christmas"] .queue-list-container .empty-state::before {
+    width: 112px;
+  }
 }
 
-[data-season="christmas"] .brand-logo-line {
-  background: var(--candy-stripes);
+@media (max-width: 360px) {
+  [data-season="christmas"] .brand-title {
+    font-size: 22px;
+  }
 }
 
-[data-season="christmas"]
-  .remote-range:not(:disabled)::-webkit-slider-runnable-track {
-  background:
-    linear-gradient(
-      to right,
-      transparent var(--range-fill),
-      var(--range-track-solid) var(--range-fill)
-    ),
-    var(--candy-stripes);
+@media (max-height: 605px) {
+  [data-season="christmas"] .home-card {
+    padding-block: 1.2rem;
+  }
+  [data-season="christmas"] .home-card header {
+    margin-bottom: 1rem;
+  }
+  [data-season="christmas"] .home-card .mt-8 {
+    margin-top: 1rem;
+  }
 }
 
-[data-season="christmas"] .remote-range:not(:disabled)::-moz-range-progress {
-  background: var(--candy-stripes);
-}
-
-[data-season="christmas"] .remote-range {
-  /* 盖住条纹需要不透明的轨道色 */
-  --range-track-solid: light-dark(#ffd6e4, #373737);
+@media (prefers-reduced-motion: reduce) {
+  [data-season="christmas"] .status-indicator-text .animate-ping {
+    animation: none;
+  }
 }

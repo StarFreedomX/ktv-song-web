@@ -1,12 +1,24 @@
 import { shallowRef, type Component } from "vue";
+import { syncThemeColor } from "@/theme";
+import type { Song } from "@/types/song";
+
+interface SeasonalDecorations {
+  home?: Component;
+  nowPlaying?: Component<{
+    song: Song | null;
+    queue: Song[];
+    sungCount: number;
+  }>;
+  avatar?: (name: string) => string;
+}
 
 interface SeasonalTheme {
   /** 写到根元素的 data-season，主题样式都以它为前缀。 */
   id: string;
   /** 按访客本地日期判断。 */
   inSeason: (now: Date) => boolean;
-  /** 背景组件，样式和素材由它引入，用到时才下载。 */
-  load: () => Promise<{ default: Component }>;
+  /** 页面装饰及其样式、素材，用到时才下载。 */
+  load: () => Promise<SeasonalDecorations>;
 }
 
 const themes: SeasonalTheme[] = [
@@ -15,7 +27,7 @@ const themes: SeasonalTheme[] = [
     // 12 月 20 日至 27 日
     inSeason: (now) =>
       now.getMonth() === 11 && now.getDate() >= 20 && now.getDate() <= 27,
-    load: () => import("./christmas/ChristmasScene.vue"),
+    load: () => import("./christmas"),
   },
 ];
 
@@ -23,8 +35,8 @@ export function getSeasonalTheme(now = new Date()) {
   return themes.find((theme) => theme.inSeason(now));
 }
 
-/** 当前节日主题的背景组件，没有主题时为空。 */
-export const seasonalScene = shallowRef<Component | null>(null);
+/** 当前节日的页面装饰，没有主题时为空。 */
+export const seasonalDecorations = shallowRef<SeasonalDecorations | null>(null);
 
 let enabled = false;
 
@@ -35,8 +47,9 @@ export async function applySeasonalTheme(value: boolean) {
   const loaded = await theme?.load().catch(() => undefined);
   if (enabled !== value) return;
 
-  seasonalScene.value = loaded?.default ?? null;
+  seasonalDecorations.value = loaded ?? null;
   const root = document.documentElement;
   if (theme && loaded) root.dataset.season = theme.id;
   else delete root.dataset.season;
+  syncThemeColor();
 }
