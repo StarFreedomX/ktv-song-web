@@ -15,8 +15,8 @@ const TIMEZONE_OFFSET = 8 * HOUR;
 /** 同一房间隔这么久没人点歌，再点就算另一场。 */
 const SESSION_GAP = 8 * HOUR;
 const MIN_SESSION_SONGS = 6;
-/** 测试稿和重复灌入的视频，不算歌。 */
-const JUNK_TITLE = /弹幕测试|劲舞DJ|我是dj青木|live\.nulla/;
+/** 测试用的视频和链接，不算歌。 */
+const JUNK_TITLE = /弹幕测试|live\.nulla/;
 /** 很多人共用的昵称，不当成同一个歌友。 */
 const SHARED_NICKNAME = /^(\d{1,3}|.|匿名.*|system|\?+|a+)$/iu;
 /** 分P 名、编号或几首歌连写的标题，不放进只有一行的歌名格子。 */
