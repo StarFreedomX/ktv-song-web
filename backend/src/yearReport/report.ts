@@ -23,6 +23,8 @@ const SHARED_NICKNAME = /^(\d{1,3}|.|匿名.*|system|\?+|a+)$/iu;
 const AWKWARD_TITLE = /^\d+$|^cv|khz|歌名:|&.*&|\b(op|ed)\d*$/i;
 const TITLE_MAX_LENGTH = 26;
 const TOP_SONGS = 5;
+/** 至少在这么多场里点过，才算年度歌曲。 */
+const YEAR_SONG_MIN_SESSIONS = 2;
 const WALL_COVERS = 36;
 const ONLY_MINE_SHOWN = 12;
 const COMPANIONS_SHOWN = 24;
@@ -111,6 +113,8 @@ interface Person {
   visits: Visit[];
   /** 歌曲键 → 点过的场数 */
   plays: Tally;
+  /** 点了没唱到的次数 */
+  unsung: Tally;
   artists: Map<string, Tally>;
   videos: Map<string, Tally>;
   companions: Tally;
@@ -249,11 +253,14 @@ export function buildYearReport(rows: ArchiveRow[], year: number): YearReport {
         songs: 0,
         visits: [],
         plays: new Map(),
+        unsung: new Map(),
         artists: new Map(),
         videos: new Map(),
         companions: new Map(),
       }));
       const mine = songs.filter((song) => played.has(song));
+      for (const song of songs)
+        if (!played.has(song)) count(person.unsung, index.keyOf(song));
       const keys = new Set(mine.map(index.keyOf));
       const firstSong = mine.find((song) =>
         index.isRecognized(index.keyOf(song)),
@@ -301,9 +308,20 @@ export function buildYearReport(rows: ArchiveRow[], year: number): YearReport {
       title: index.titleOf(song),
       bvid: mostCommon(person.videos.get(song)),
     });
-    const ranked = [...person.plays]
-      .filter(([song]) => index.isRecognized(song))
-      .sort(([a, m], [b, n]) => n - m || sitePlays.get(b)! - sitePlays.get(a)!);
+    const recognized = [...person.plays].filter(([song]) =>
+      index.isRecognized(song),
+    );
+    const most = Math.max(...recognized.map(([, plays]) => plays));
+    const unsungOf = (song: string) => person.unsung.get(song) ?? 0;
+    // 场数相同时看全站；并列争年度歌曲的，先看自己点了没唱到的次数
+    const ranked = recognized.sort(
+      ([a, m], [b, n]) =>
+        n - m ||
+        (n === most && n >= YEAR_SONG_MIN_SESSIONS
+          ? unsungOf(b) - unsungOf(a)
+          : 0) ||
+        sitePlays.get(b)! - sitePlays.get(a)!,
+    );
     const top = ranked.slice(0, TOP_SONGS).map(([song, plays]) => ({
       ...toSong(song),
       artist: majorityArtist(person.artists.get(song)),
@@ -344,7 +362,7 @@ export function buildYearReport(rows: ArchiveRow[], year: number): YearReport {
     }
 
     let yearSong: PersonReport["yearSong"] = null;
-    if (ranked[0]?.[1] >= 2) {
+    if (ranked[0]?.[1] >= YEAR_SONG_MIN_SESSIONS) {
       const [song] = ranked[0];
       const firstVisit = visits.find(({ keys }) => keys.has(song))!;
       const plays = sitePlays.get(song)!;
