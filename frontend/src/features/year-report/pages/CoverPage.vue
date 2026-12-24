@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import { useRoomSettings } from "@/features/room/useRoomSettings";
 import ComfirmButton from "@/modals/components/ComfirmButton.vue";
 import CoverWall from "../components/CoverWall.vue";
 import KaraliveMark from "../components/KaraliveMark.vue";
 import KaraokeLine from "../components/KaraokeLine.vue";
 import ReportPage from "../components/ReportPage.vue";
-import type { SiteReport } from "../types";
+import { isReportOpen, OPENS_TEXT } from "../yearReportApi";
 
 const props = defineProps<{
   title: string;
-  site?: SiteReport;
+  wall: string[];
   busy: boolean;
   error: string;
 }>();
@@ -18,9 +18,17 @@ const emit = defineEmits<{ open: [name: string]; clearError: [] }>();
 
 const name = ref(useRoomSettings().value.nickname);
 const input = useTemplateRef<HTMLInputElement>("input");
-const tiles = computed(
-  () => props.site?.wall.map((cover) => ({ cover })) ?? [],
-);
+const tiles = computed(() => props.wall.map((cover) => ({ cover })));
+
+// 停在这页时，到点自动能查看
+const opened = ref(false);
+let openTimer: ReturnType<typeof setTimeout>;
+function checkOpen() {
+  opened.value = isReportOpen();
+  if (!opened.value) openTimer = setTimeout(checkOpen, 1000);
+}
+checkOpen();
+onBeforeUnmount(() => clearTimeout(openTimer));
 
 function submit() {
   input.value?.blur();
@@ -59,10 +67,10 @@ defineExpose({
           <ComfirmButton
             native-type="submit"
             class="report-button"
-            :disabled="busy"
+            :disabled="busy || !opened"
             :aria-busy="busy"
           >
-            查看
+            {{ opened ? "查看" : OPENS_TEXT }}
           </ComfirmButton>
           <p v-if="error" class="error" role="alert">{{ error }}</p>
         </div>

@@ -44,8 +44,6 @@ export interface SiteReport {
   people: number;
   uniqueSongs: number;
   top: RankedSong[];
-  /** 封面墙用的视频 */
-  wall: string[];
 }
 
 export interface PersonSession {
@@ -84,6 +82,8 @@ export interface PersonReport {
 
 export interface YearReport {
   site: SiteReport;
+  /** 封面墙用的视频 */
+  wall: string[];
   people: Map<string, PersonReport>;
 }
 
@@ -131,9 +131,8 @@ export function getYearRange(year: number) {
   };
 }
 
-/** 12 月 25 日 0 点开放。 */
-export const getOpenTime = (year: number) =>
-  Date.UTC(year, 11, 25) - TIMEZONE_OFFSET;
+/** 日本时间 12 月 25 日 0 点开放。 */
+export const getOpenTime = (year: number) => Date.UTC(year, 11, 25) - 9 * HOUR;
 
 /** 同一房间号会反复用很多天，按点歌的间隔拆成一场一场。 */
 function splitSessions(row: ArchiveRow, until: number): Session[] {
@@ -433,11 +432,11 @@ export function buildYearReport(rows: ArchiveRow[], year: number): YearReport {
       people: participants.length,
       uniqueSongs: sitePlays.size,
       top: siteRanking.slice(0, TOP_SONGS),
-      wall: [...new Set(siteRanking.flatMap(({ bvid }) => bvid || []))].slice(
-        0,
-        WALL_COVERS,
-      ),
     },
+    wall: [...new Set(siteRanking.flatMap(({ bvid }) => bvid || []))].slice(
+      0,
+      WALL_COVERS,
+    ),
     people: new Map(
       participants.map(([key, person]) => [key, buildPerson(key, person)]),
     ),

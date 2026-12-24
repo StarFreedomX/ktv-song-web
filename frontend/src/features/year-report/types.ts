@@ -15,7 +15,6 @@ export interface SiteReport {
   people: number;
   uniqueSongs: number;
   top: RankedSong[];
-  wall: string[];
 }
 
 export interface PersonSession {

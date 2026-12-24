@@ -689,7 +689,7 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     };
   });
 
-  // 年度总结：按昵称查个人数据，site 为全站数据和首页封面墙
+  // 年度总结：按昵称查个人数据，site 为全站数据，wall 为首页封面墙
   const yearReports = new YearReports(
     storage,
     archiveStore,
@@ -702,12 +702,21 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
       koaCtx.body = { success: false, msg: "年份无效" };
       return;
     }
-    if (Date.now() < getOpenTime(Number(year))) {
+    // 开放前只给封面墙
+    if (
+      koaCtx.path !== "/api/yearReport/wall" &&
+      Date.now() < getOpenTime(Number(year))
+    ) {
       koaCtx.status = 403;
-      koaCtx.body = { success: false, msg: "年度总结 12 月 25 日 0 点开放" };
+      koaCtx.body = { success: false, msg: "年度总结还没开放" };
       return;
     }
     await next();
+  });
+
+  router.get("/api/yearReport/wall", async (koaCtx) => {
+    const wall = await yearReports.getWall(Number(koaCtx.query.year));
+    koaCtx.body = { success: true, wall };
   });
 
   router.get("/api/yearReport/site", async (koaCtx) => {

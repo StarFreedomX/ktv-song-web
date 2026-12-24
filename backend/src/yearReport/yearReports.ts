@@ -49,17 +49,17 @@ export class YearReports {
     return report;
   }
 
+  /** 首页封面墙，开放前也能看。 */
+  async getWall(year: number) {
+    const { wall } = this.getReport(year);
+    const covers = await this.getCovers(wall);
+    return wall.flatMap((bvid) => covers[bvid] || []);
+  }
+
   async getSite(year: number) {
-    const { top, wall, ...site } = this.getReport(year).site;
-    const covers = await this.getCovers([
-      ...wall,
-      ...top.map(({ bvid }) => bvid),
-    ]);
-    return {
-      ...site,
-      top: top.map((song) => withCover(song, covers)),
-      wall: wall.flatMap((bvid) => covers[bvid] || []),
-    };
+    const { top, ...site } = this.getReport(year).site;
+    const covers = await this.getCovers(top.map(({ bvid }) => bvid));
+    return { ...site, top: top.map((song) => withCover(song, covers)) };
   }
 
   async getPerson(year: number, name: string) {

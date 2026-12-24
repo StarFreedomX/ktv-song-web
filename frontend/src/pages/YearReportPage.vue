@@ -16,8 +16,10 @@ import ReportPages from "@/features/year-report/ReportPages.vue";
 import type { PersonReport, SiteReport } from "@/features/year-report/types";
 import { provideDeck } from "@/features/year-report/useDeck";
 import {
+  fetchCoverWall,
   fetchPersonReport,
   fetchSiteReport,
+  OPENS_TEXT,
   REPORT_YEAR,
 } from "@/features/year-report/yearReportApi";
 import { syncThemeColor } from "@/theme";
@@ -25,6 +27,7 @@ import { syncThemeColor } from "@/theme";
 const title = `${REPORT_YEAR} 年度总结`;
 const deck = useTemplateRef<HTMLElement>("deck");
 const cover = useTemplateRef<InstanceType<typeof CoverPage>>("cover");
+const wall = shallowRef<string[]>([]);
 const site = shallowRef<SiteReport>();
 const person = shallowRef<PersonReport>();
 const started = ref(false);
@@ -42,9 +45,12 @@ async function loadSite() {
 
 onMounted(async () => {
   syncThemeColor();
-  // 封面墙不是必需的，读不到时等点「查看」再报错
-  loadSite().catch(() => {});
-  await loadFonts(`${title}karalive昵称查看`);
+  // 封面墙不是必需的，读不到就只有底色
+  fetchCoverWall().then(
+    (covers) => (wall.value = covers),
+    () => {},
+  );
+  await loadFonts(`${title}karalive昵称查看${OPENS_TEXT}`);
   started.value = true;
   await nextTick();
   playVisible();
@@ -117,7 +123,7 @@ onBeforeUnmount(() => removeEventListener("resize", onResize));
       <CoverPage
         ref="cover"
         :title
-        :site
+        :wall
         :busy
         :error
         @open="open"
