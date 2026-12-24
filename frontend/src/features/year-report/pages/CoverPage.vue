@@ -70,9 +70,10 @@ defineExpose({
             :disabled="busy || !opened"
             :aria-busy="busy"
           >
-            {{ opened ? "查看" : OPENS_TEXT }}
+            查看
           </ComfirmButton>
-          <p v-if="error" class="error" role="alert">{{ error }}</p>
+          <p v-if="error" class="note" role="alert">{{ error }}</p>
+          <p v-else-if="!opened" class="note">{{ OPENS_TEXT }}</p>
         </div>
       </form>
     </template>
@@ -162,7 +163,7 @@ input:focus-visible {
   --primary-text: var(--ink);
 }
 
-.error {
+.note {
   position: absolute;
   top: calc(100% + 10px);
   left: 4px;
