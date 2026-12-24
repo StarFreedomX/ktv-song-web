@@ -55,6 +55,8 @@ import {
   isInsertMode,
 } from "@/queueInsert";
 import { RemoteApps } from "./remoteApps";
+import { getOpenTime } from "@/yearReport/report";
+import { YearReports } from "@/yearReport/yearReports";
 
 const MAX_SONGS_PER_BATCH = 20;
 
@@ -685,6 +687,48 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
       updatedAt: archive.updatedAt,
       active,
     };
+  });
+
+  // 年度总结：按昵称查个人数据，site 为全站数据和首页封面墙
+  const yearReports = new YearReports(
+    storage,
+    archiveStore,
+    process.env.YEAR_REPORT_EXCLUDE_ROOMS,
+  );
+  router.use("/api/yearReport", async (koaCtx, next) => {
+    const { year } = koaCtx.query;
+    if (typeof year !== "string" || !/^\d{4}$/.test(year)) {
+      koaCtx.status = 400;
+      koaCtx.body = { success: false, msg: "年份无效" };
+      return;
+    }
+    if (Date.now() < getOpenTime(Number(year))) {
+      koaCtx.status = 403;
+      koaCtx.body = { success: false, msg: "年度总结 12 月 25 日 0 点开放" };
+      return;
+    }
+    await next();
+  });
+
+  router.get("/api/yearReport/site", async (koaCtx) => {
+    const site = await yearReports.getSite(Number(koaCtx.query.year));
+    koaCtx.body = { success: true, site };
+  });
+
+  router.get("/api/yearReport/person", async (koaCtx) => {
+    const { year, name } = koaCtx.query;
+    if (typeof name !== "string") {
+      koaCtx.status = 400;
+      koaCtx.body = { success: false, msg: "昵称无效" };
+      return;
+    }
+    const person = await yearReports.getPerson(Number(year), name);
+    if (!person) {
+      koaCtx.status = 404;
+      koaCtx.body = { success: false, msg: "没有找到这个昵称" };
+      return;
+    }
+    koaCtx.body = { success: true, person };
   });
 
   // 获取歌曲列表及当前哈希

@@ -1,0 +1,169 @@
+<script setup lang="ts">
+import { computed, ref, useTemplateRef } from "vue";
+import { useRoomSettings } from "@/features/room/useRoomSettings";
+import ComfirmButton from "@/modals/components/ComfirmButton.vue";
+import CoverWall from "../components/CoverWall.vue";
+import KaraliveMark from "../components/KaraliveMark.vue";
+import KaraokeLine from "../components/KaraokeLine.vue";
+import ReportPage from "../components/ReportPage.vue";
+import type { SiteReport } from "../types";
+
+const props = defineProps<{
+  title: string;
+  site?: SiteReport;
+  busy: boolean;
+  error: string;
+}>();
+const emit = defineEmits<{ open: [name: string]; clearError: [] }>();
+
+const name = ref(useRoomSettings().value.nickname);
+const input = useTemplateRef<HTMLInputElement>("input");
+const tiles = computed(
+  () => props.site?.wall.map((cover) => ({ cover })) ?? [],
+);
+
+function submit() {
+  input.value?.blur();
+  emit("open", name.value);
+}
+
+defineExpose({
+  focus: () => input.value?.focus(),
+  select: () => input.value?.select(),
+});
+</script>
+
+<template>
+  <ReportPage class="cover-page">
+    <template #art>
+      <CoverWall :tiles light="#ff86ae" dark="#a80c4a" />
+    </template>
+    <div class="logo"><KaraliveMark />karalive</div>
+    <div class="title">
+      <KaraokeLine as="h1" :text="title" skin="violet" :delay="0.5" />
+    </div>
+    <template #footer>
+      <form @submit.prevent="submit">
+        <div class="fields">
+          <label>
+            <span class="sr-only">昵称</span>
+            <input
+              ref="input"
+              v-model="name"
+              maxlength="40"
+              autocomplete="off"
+              enterkeyhint="go"
+              @input="emit('clearError')"
+            />
+          </label>
+          <ComfirmButton
+            native-type="submit"
+            class="report-button"
+            :disabled="busy"
+            :aria-busy="busy"
+          >
+            查看
+          </ComfirmButton>
+          <p v-if="error" class="error" role="alert">{{ error }}</p>
+        </div>
+      </form>
+    </template>
+  </ReportPage>
+</template>
+
+<style scoped>
+.cover-page {
+  background: var(--pink);
+}
+
+.cover-page :deep(.art)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(255 51 119 / 0%) 0,
+    rgb(255 51 119 / 12%) 48%,
+    var(--pink) 80%
+  );
+}
+
+.cover-page :deep(.stage) {
+  justify-content: flex-end;
+  padding-bottom: 22px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  font-size: 23px;
+  letter-spacing: -0.01em;
+}
+
+.logo svg {
+  height: 36px;
+  fill: var(--yellow);
+  overflow: visible;
+}
+
+.title {
+  font-size: clamp(40px, 12.6vw, 84px);
+}
+
+form {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.fields {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  max-width: 480px;
+}
+
+label {
+  flex: 1;
+  min-width: 0;
+}
+
+input {
+  width: 100%;
+  height: 58px;
+  border-radius: 14px;
+  padding: 0 18px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 20px;
+  box-shadow: inset 0 4px 0 #ecd5df;
+}
+
+input:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 0;
+}
+
+/* 粉色页面上，粉色按钮不显眼 */
+.fields .report-button {
+  --primary-bg: var(--yellow);
+  --primary-text: var(--ink);
+}
+
+.error {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 4px;
+  font-size: 16px;
+}
+
+@media (min-width: 800px) {
+  .cover-page :deep(.stage) {
+    padding-bottom: 30px;
+  }
+}
+</style>

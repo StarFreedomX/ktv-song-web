@@ -15,6 +15,7 @@ export const REQUEST_ID_NAMESPACE = "ktv_rid" as const;
 export const SEARCH_CACHE_NAMESPACE = "bilibili_search_cache" as const;
 export const SEARCH_CLICK_NAMESPACE = "bilibili_search_click" as const;
 export const SEARCH_CATALOG_NAMESPACE = "bilibili_search_catalog" as const;
+export const BILIBILI_COVER_NAMESPACE = "bilibili_cover" as const;
 
 export type IdentifiedWebSocket = WebSocket & {
   clientId: string;

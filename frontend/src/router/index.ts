@@ -3,6 +3,7 @@ import {
   createWebHistory,
   type RouteRecordRaw,
 } from "vue-router";
+import { isReportOpen } from "@/features/year-report/yearReportApi";
 import HomePage from "@/pages/HomePage.vue";
 import RoomPage from "@/pages/RoomPage.vue";
 
@@ -21,6 +22,12 @@ const routes = [
     path: "/history/:uuid",
     name: "RoomArchive",
     component: () => import("@/pages/history/RoomArchivePage.vue"),
+  },
+  {
+    path: "/year-report",
+    name: "YearReport",
+    component: () => import("@/pages/YearReportPage.vue"),
+    beforeEnter: () => isReportOpen() || { name: "Home" },
   },
   {
     path: "/",

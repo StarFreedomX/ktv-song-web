@@ -44,7 +44,14 @@
       </div>
 
       <div class="mt-8 flex flex-col items-center gap-4">
-        <RouterLink to="/history" class="page-link">历史房间记录 →</RouterLink>
+        <div class="flex flex-wrap justify-center gap-x-6 gap-y-2">
+          <RouterLink to="/history" class="page-link"
+            >历史房间记录 →</RouterLink
+          >
+          <RouterLink v-if="reportOpen" to="/year-report" class="page-link"
+            >{{ REPORT_YEAR }} 年度总结 →</RouterLink
+          >
+        </div>
         <div class="flex items-center gap-4">
           <a
             href="https://github.com/starfreedomx/ktv-song-web"
@@ -72,12 +79,16 @@
 <script setup lang="ts">
 import BrandLogo from "@/components/BrandLogo.vue";
 import TextField from "@/components/TextField.vue";
-import { ref } from "vue";
+import { onBeforeUnmount, ref } from "vue";
 import { useRouter } from "vue-router";
 import {
   requestRoomCreation,
   requestRoomExists,
 } from "@/features/room/roomApi";
+import {
+  isReportOpen,
+  REPORT_YEAR,
+} from "@/features/year-report/yearReportApi";
 import type { CreateRoomResponse, RoomExistsResponse } from "@/types";
 import ComfirmButton from "@/modals/components/ComfirmButton.vue";
 
@@ -86,6 +97,16 @@ const roomInput = ref("");
 const errorMsg = ref("");
 const createLoading = ref(false);
 const joinLoading = ref(false);
+
+// 停在首页时，年度总结到点自动出现
+const reportOpen = ref(false);
+let reportTimer: ReturnType<typeof setTimeout>;
+function checkReport() {
+  reportOpen.value = isReportOpen();
+  if (!reportOpen.value) reportTimer = setTimeout(checkReport, 1000);
+}
+checkReport();
+onBeforeUnmount(() => clearTimeout(reportTimer));
 
 const clearError = () => {
   errorMsg.value = "";

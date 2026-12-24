@@ -453,6 +453,27 @@ async function getBilibiliVideoParts(bvid: string) {
   }));
 }
 
+/** 一次查询多个视频的封面；视频已失效时封面为空。 */
+async function fetchBilibiliCovers(bvids: string[]) {
+  const { data } = await axios.get("https://api.bilibili.com/x/article/cards", {
+    params: { ids: bvids.join(",") },
+    timeout: 5000,
+    headers: {
+      "User-Agent": BILIBILI_USER_AGENT,
+      Referer: BILIBILI_REFERER,
+    },
+  });
+  if (data?.code !== 0)
+    throw new Error(`Bilibili cards failed: ${data?.message || data?.code}`);
+  const covers: Record<string, string> = {};
+  for (const bvid of bvids) {
+    const pic = data.data?.[bvid]?.pic;
+    covers[bvid] =
+      typeof pic === "string" ? pic.replace(/^(https?:)?\/\//, "https://") : "";
+  }
+  return covers;
+}
+
 async function searchBilibiliKtvVideos(keyword: string) {
   const trimmedKeyword = keyword.trim();
   if (!trimmedKeyword) return { items: [], directBvids: new Set<string>() };
@@ -1239,6 +1260,7 @@ const songListTools = {
 };
 
 export {
+  fetchBilibiliCovers,
   fetchBilibiliVideoParts,
   filterCachedBilibiliSearchVideos,
   filterBilibiliSearchVideosByRelevance,

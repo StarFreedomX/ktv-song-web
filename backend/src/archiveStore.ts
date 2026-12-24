@@ -12,6 +12,22 @@ export interface ArchiveRow {
   updatedAt: number;
 }
 
+interface ArchiveRecord {
+  uuid: string;
+  room_id: string;
+  songlists: string;
+  created_at: number;
+  updated_at: number;
+}
+
+const toArchiveRow = (record: ArchiveRecord): ArchiveRow => ({
+  uuid: record.uuid,
+  roomId: record.room_id,
+  songLists: JSON.parse(record.songlists) as SongLists,
+  createdAt: record.created_at,
+  updatedAt: record.updated_at,
+});
+
 /**
  * 房间存档存储层（SQLite，只读维度）。
  *
@@ -81,23 +97,8 @@ export class ArchiveStore {
         .prepare(
           "SELECT uuid, room_id, songlists, created_at, updated_at FROM rooms WHERE uuid = ?",
         )
-        .get(uuid) as
-        | {
-            uuid: string;
-            room_id: string;
-            songlists: string;
-            created_at: number;
-            updated_at: number;
-          }
-        | undefined;
-      if (!row) return null;
-      return {
-        uuid: row.uuid,
-        roomId: row.room_id,
-        songLists: JSON.parse(row.songlists) as SongLists,
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
-      };
+        .get(uuid) as ArchiveRecord | undefined;
+      return row ? toArchiveRow(row) : null;
     } catch (err) {
       ktvLogger.error(
         "[ArchiveStore]",
@@ -106,6 +107,17 @@ export class ArchiveStore {
       );
       return null;
     }
+  }
+
+  /** 指定时间段内有过活动的房间，按创建时间排列 */
+  listActiveBetween(from: number, to: number): ArchiveRow[] {
+    const rows = this.db
+      .prepare(
+        `SELECT uuid, room_id, songlists, created_at, updated_at FROM rooms
+         WHERE updated_at >= ? AND created_at < ? ORDER BY created_at`,
+      )
+      .all(from, to) as unknown as ArchiveRecord[];
+    return rows.map(toArchiveRow);
   }
 
   close() {
