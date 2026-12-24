@@ -6,6 +6,11 @@
     </div>
 
     <button
+      type="button"
+      role="switch"
+      :aria-checked="modelValue"
+      :aria-label="title"
+      :disabled="disabled"
       @click="$emit('update:modelValue', !modelValue)"
       class="switch-track"
       :class="{ 'is-active': modelValue }"
@@ -20,6 +25,7 @@ defineProps({
   modelValue: { type: Boolean, default: undefined },
   title: String,
   description: String,
+  disabled: Boolean,
 });
 defineEmits<{ "update:modelValue": [value: boolean] }>();
 </script>
@@ -63,6 +69,10 @@ defineEmits<{ "update:modelValue": [value: boolean] }>();
   width: var(--switch-track-width);
   height: var(--switch-track-height);
   background-color: var(--switch-track-off);
+}
+
+.switch-track:disabled {
+  @apply cursor-not-allowed opacity-50;
 }
 
 .switch-track.is-active {

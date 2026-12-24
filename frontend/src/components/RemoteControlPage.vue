@@ -15,6 +15,8 @@ import RemotePlayback from "@/components/remote/RemotePlayback.vue";
 import RemoteVolume from "@/components/remote/RemoteVolume.vue";
 import RemoteDisplaySettings from "@/components/remote/RemoteDisplaySettings.vue";
 import RemoteSelect from "@/components/remote/RemoteSelect.vue";
+import RemoteAudioDelay from "@/components/remote/RemoteAudioDelay.vue";
+import SettingSwitch from "@/modals/components/SettingSwitch.vue";
 import "@/styles/remote-control.css";
 
 const props = defineProps({
@@ -39,7 +41,7 @@ const emit = defineEmits<{
 
 const REMOTE_APP_STORAGE_KEY = "ktv_remote_app";
 // 命令先到、快照后到时，按钮先按意图显示。
-const PLAY_INTENT_TIMEOUT = 6000;
+const INTENT_TIMEOUT = 6000;
 const VOLUME_STEP_DELAY = 200;
 const VOLUME_SYNC_DELAY = 1500;
 
@@ -50,8 +52,9 @@ const volumeDraft = ref<number | null>(null);
 const volumeIntent = ref<number | null>(null);
 const quality = ref("");
 const playIntent = ref<boolean | null>(null);
+const danmakuIntent = ref<boolean | null>(null);
 
-const capabilities = computed<Partial<RemoteCapabilities>>(
+const capabilities = computed<RemoteCapabilities>(
   () => props.playback.capabilities ?? {},
 );
 const reportedVolume = computed(() =>
@@ -63,8 +66,10 @@ const volume = computed(
 const selectedSessionId = computed(
   () => props.apps.find((app) => app.id === selectedAppId.value)?.sessionId,
 );
+// 还没有状态快照时先显示滑块，避免选中设备后布局跳动。
 const absoluteVolume = computed(
-  () => capabilities.value.absoluteVolume !== false,
+  () =>
+    !props.playback.capabilities || capabilities.value.absoluteVolume === true,
 );
 // 与播放页一致：按取源方式分组，选项文本由前端拼上格式前缀。
 const qualityGroups = computed(() => {
@@ -101,6 +106,9 @@ const selectedQuality = computed(() => {
 const isPlaying = computed(
   () => playIntent.value ?? props.playback.isPlaying === true,
 );
+const danmaku = computed(
+  () => danmakuIntent.value ?? props.playback.danmaku === true,
+);
 // 没有选中设备时，除上一首/下一首外的控件都不可用。
 const controlsDisabled = computed(() => !selectedAppId.value);
 
@@ -113,6 +121,7 @@ const { position: progressPosition, setPosition: setProgressPosition } =
   usePlaybackProgress(progressState);
 
 let playIntentTimer: ReturnType<typeof setTimeout> | undefined;
+let danmakuIntentTimer: ReturnType<typeof setTimeout> | undefined;
 let volumeTimer: ReturnType<typeof setTimeout> | undefined;
 
 function readPreferredApp(roomId: string) {
@@ -177,6 +186,7 @@ watch(
       clearTimeout(playIntentTimer);
       playIntent.value = null;
     }
+    if (state.danmaku === danmakuIntent.value) resetDanmaku();
   },
   { immediate: true, deep: true },
 );
@@ -185,8 +195,10 @@ watch(
   [() => props.roomId, selectedAppId, selectedSessionId, absoluteVolume],
   resetVolume,
 );
+watch([selectedAppId, selectedSessionId], resetDanmaku);
 onUnmounted(() => {
   clearTimeout(playIntentTimer);
+  resetDanmaku();
   resetVolume();
 });
 
@@ -216,7 +228,7 @@ function togglePlayback() {
   clearTimeout(playIntentTimer);
   playIntentTimer = setTimeout(() => {
     playIntent.value = null;
-  }, PLAY_INTENT_TIMEOUT);
+  }, INTENT_TIMEOUT);
   send({ command: next ? "play" : "pause" });
 }
 function recastCurrentSong() {
@@ -280,6 +292,19 @@ function setQuality(value: string) {
     return;
   }
 }
+function setAudioDelay(milliseconds: number) {
+  send({ command: "setAudioDelay", payload: { milliseconds } });
+}
+function resetDanmaku() {
+  clearTimeout(danmakuIntentTimer);
+  danmakuIntent.value = null;
+}
+function setDanmaku(enabled: boolean) {
+  resetDanmaku();
+  danmakuIntent.value = enabled;
+  danmakuIntentTimer = setTimeout(resetDanmaku, INTENT_TIMEOUT);
+  send({ command: "setDanmaku", payload: { enabled } });
+}
 </script>
 
 <template>
@@ -298,7 +323,7 @@ function setQuality(value: string) {
         :position="progressPosition"
         :duration="playback.duration"
         :is-playing="isPlaying"
-        :seekable="capabilities.seek !== false"
+        :seekable="capabilities.seek === true"
         :disabled="controlsDisabled"
         @previous="previousSong"
         @toggle-playback="togglePlayback"
@@ -319,7 +344,7 @@ function setQuality(value: string) {
       <RemoteDisplaySettings
         :quality="quality"
         :quality-groups="qualityGroups"
-        :disabled="controlsDisabled || capabilities.quality === false"
+        :disabled="controlsDisabled || !capabilities.quality"
         @quality-change="setQuality"
       >
         <RemoteSelect
@@ -332,6 +357,22 @@ function setQuality(value: string) {
             P{{ part.page }} {{ part.part }}
           </option>
         </RemoteSelect>
+        <!-- 能力字段缺失时不显示控件，见 docs/REMOTE.md 第 4 节 -->
+        <RemoteAudioDelay
+          v-if="capabilities.audioDelay !== undefined"
+          :key="selectedAppId"
+          :value="playback.audioDelay ?? null"
+          :disabled="controlsDisabled || !capabilities.audioDelay"
+          @apply="setAudioDelay"
+        />
+        <SettingSwitch
+          v-if="capabilities.danmaku !== undefined"
+          class="remote-setting-switch"
+          title="弹幕"
+          :model-value="danmaku"
+          :disabled="controlsDisabled || !capabilities.danmaku"
+          @update:model-value="setDanmaku"
+        />
       </RemoteDisplaySettings>
       <slot name="controls" :app-id="selectedAppId" :playback="playback" />
     </div>

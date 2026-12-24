@@ -17,11 +17,23 @@ export interface RemoteQuality {
   now?: boolean;
 }
 
-export interface RemoteCapabilities {
-  absoluteVolume: boolean;
-  seek: boolean;
-  quality: boolean;
-}
+const REMOTE_CAPABILITIES = [
+  "absoluteVolume",
+  "seek",
+  "quality",
+  "audioDelay",
+  "danmaku",
+] as const;
+
+/**
+ * 每项能力分三种情况：
+ * - true：支持，显示控件。
+ * - false：当前连接方式和配置支持，但当前歌曲不支持，控件置灰。
+ * - 缺失：当前设备、连接方式或配置不支持，或执行端版本过旧，不显示控件。
+ */
+export type RemoteCapabilities = Partial<
+  Record<(typeof REMOTE_CAPABILITIES)[number], boolean>
+>;
 
 export interface RemotePlayback {
   seq: number;
@@ -30,6 +42,9 @@ export interface RemotePlayback {
   duration: number | null;
   volume: number | null;
   isPlaying: boolean;
+  /** 声音偏移（毫秒），正数延后。 */
+  audioDelay: number | null;
+  danmaku: boolean | null;
   qualities: RemoteQuality[];
   capabilities: RemoteCapabilities;
 }
@@ -114,7 +129,12 @@ export function parsePlayback(
   const position = parseNumber(value.position);
   const duration = parseNumber(value.duration);
   const volume = parseNumber(value.volume);
-  const capabilities = isRecord(value.capabilities) ? value.capabilities : {};
+  const reported = isRecord(value.capabilities) ? value.capabilities : {};
+  const capabilities: RemoteCapabilities = {};
+  for (const name of REMOTE_CAPABILITIES) {
+    if (typeof reported[name] === "boolean")
+      capabilities[name] = reported[name];
+  }
 
   const qualities: RemoteQuality[] = [];
   let marked = false;
@@ -143,12 +163,10 @@ export function parsePlayback(
     volume:
       volume !== null ? Math.min(100, Math.max(0, Math.round(volume))) : null,
     isPlaying: value.isPlaying === true,
+    audioDelay: parseNumber(value.audioDelay),
+    danmaku: typeof value.danmaku === "boolean" ? value.danmaku : null,
     qualities,
-    capabilities: {
-      absoluteVolume: capabilities.absoluteVolume !== false,
-      seek: capabilities.seek !== false,
-      quality: capabilities.quality !== false,
-    },
+    capabilities,
   };
 }
 
@@ -159,6 +177,8 @@ export const REMOTE_COMMANDS = [
   "setQuality",
   "setVolume",
   "changeVolume",
+  "setAudioDelay",
+  "setDanmaku",
   "recast",
 ] as const;
 
@@ -211,6 +231,18 @@ export function parseCommandPayload(
     case "changeVolume":
       return typeof payload.increase === "boolean"
         ? { increase: payload.increase }
+        : null;
+    case "setAudioDelay": {
+      const milliseconds = parseNumber(payload.milliseconds);
+      return milliseconds !== null &&
+        Number.isInteger(milliseconds) &&
+        Math.abs(milliseconds) <= 5000
+        ? { milliseconds }
+        : null;
+    }
+    case "setDanmaku":
+      return typeof payload.enabled === "boolean"
+        ? { enabled: payload.enabled }
         : null;
   }
 }

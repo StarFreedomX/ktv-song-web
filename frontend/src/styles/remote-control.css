@@ -406,6 +406,65 @@
   width: 16px;
   height: 16px;
 }
+.remote-audio-delay {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.remote-delay-field {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  color: var(--text-sub);
+  font-size: 13px;
+}
+.remote-delay-field:focus-within {
+  border-color: var(--brand-color);
+}
+.remote-delay-field:has(input:disabled) {
+  opacity: 0.5;
+}
+.remote-delay-field input {
+  appearance: textfield;
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-main);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.remote-delay-field input:disabled {
+  cursor: not-allowed;
+}
+.remote-delay-field input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.remote-delay-apply {
+  flex-shrink: 0;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+.remote-page .remote-setting-switch.switch-container {
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 8px 0 0;
+}
+.remote-page .remote-setting-switch .switch-title {
+  color: var(--text-sub);
+  font-size: 13px;
+  font-weight: 600;
+}
 @media (max-width: 360px) {
   .remote-page {
     padding-inline: 12px;

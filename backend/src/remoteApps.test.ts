@@ -230,8 +230,8 @@ describe("遥控注册与状态", () => {
       duration: null,
       volume: 100,
       isPlaying: false,
-      capabilities: { absoluteVolume: false, seek: true, quality: true },
     });
+    expect(parsed?.capabilities).toEqual({ absoluteVolume: false });
     expect(parsed?.qualities).toEqual([
       { qn: 80, label: "A", now: true },
       { qn: 64, label: "B" },

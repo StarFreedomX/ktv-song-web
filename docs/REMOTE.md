@@ -118,30 +118,51 @@
     "duration": 240,
     "volume": 40,
     "isPlaying": true,
+    "audioDelay": 150,
+    "danmaku": null,
     "qualities": [
       { "qn": 80, "format": "dash", "label": "1080P高清", "now": true },
       { "qn": 64, "format": "dash", "label": "720P准高清" }
     ],
-    "capabilities": { "absoluteVolume": true, "seek": true, "quality": true }
+    "capabilities": {
+      "absoluteVolume": true,
+      "seek": true,
+      "quality": true,
+      "audioDelay": true
+    }
   }
 }
 ```
 
-| 字段                          | 类型           | 语义                                          |
-| ----------------------------- | -------------- | --------------------------------------------- |
-| `seq`                         | number         | 执行端递增；接收方丢弃小于当前值的快照        |
-| `position`                    | number \| null | 播放位置（秒）                                |
-| `duration`                    | number \| null | 总时长（秒）                                  |
-| `volume`                      | number \| null | 0–100；`null` 表示无绝对音量                  |
-| `isPlaying`                   | boolean        | 正在播放                                      |
-| `qualities`                   | array          | 当前可用档位，随歌曲变化；查询失败时为空数组  |
-| `qualities[].qn`              | number         | 档位值                                        |
-| `qualities[].format`          | string \| 缺失 | 媒体格式，B 站模式省略                        |
-| `qualities[].label`           | string         | 显示名称                                      |
-| `qualities[].now`             | boolean        | 当前档位；至多一条为 `true`，档位未知时不出现 |
-| `capabilities.absoluteVolume` | boolean        | 支持绝对音量                                  |
-| `capabilities.seek`           | boolean        | 支持拖动进度                                  |
-| `capabilities.quality`        | boolean        | 支持切换档位                                  |
+| 字段                          | 类型            | 语义                                                      |
+| ----------------------------- | --------------- | --------------------------------------------------------- |
+| `seq`                         | number          | 执行端递增；接收方丢弃小于当前值的快照                    |
+| `position`                    | number \| null  | 播放位置（秒）                                            |
+| `duration`                    | number \| null  | 总时长（秒）                                              |
+| `volume`                      | number \| null  | 0–100；`null` 表示无绝对音量                              |
+| `isPlaying`                   | boolean         | 正在播放                                                  |
+| `audioDelay`                  | number \| null  | 声音偏移（毫秒），正数延后、负数提前；`null` 表示不可调整 |
+| `danmaku`                     | boolean \| null | 弹幕是否打开；`null` 表示不支持                           |
+| `qualities`                   | array           | 当前可用档位，随歌曲变化；查询失败时为空数组              |
+| `qualities[].qn`              | number          | 档位值                                                    |
+| `qualities[].format`          | string \| 缺失  | 媒体格式，B 站模式省略                                    |
+| `qualities[].label`           | string          | 显示名称                                                  |
+| `qualities[].now`             | boolean         | 当前档位；至多一条为 `true`，档位未知时不出现             |
+| `capabilities.absoluteVolume` | boolean         | 支持绝对音量                                              |
+| `capabilities.seek`           | boolean         | 支持拖动进度                                              |
+| `capabilities.quality`        | boolean         | 支持切换档位                                              |
+| `capabilities.audioDelay`     | boolean \| 缺失 | 支持调整声音偏移                                          |
+| `capabilities.danmaku`        | boolean \| 缺失 | 支持开关弹幕                                              |
+
+`capabilities` 的每个字段分三种情况：
+
+| 取值    | 情况                                             | 控制端     |
+| ------- | ------------------------------------------------ | ---------- |
+| `true`  | 支持                                             | 显示控件   |
+| `false` | 当前连接方式和配置支持，但当前歌曲不支持         | 控件置灰   |
+| 缺失    | 当前设备、连接方式或配置不支持，或执行端版本过旧 | 不显示控件 |
+
+以 `audioDelay` 为例：`local` 和开启反向代理的 `dlna` 上报 `true`，遇到无法调整的媒体格式时上报 `false`；`bilibili` 和未开启反向代理的 `dlna` 不上报。
 
 服务端收到后补充 `receivedAt`（毫秒时间戳），保存为该执行端的最新快照。
 
@@ -171,10 +192,17 @@
     "duration": 240,
     "volume": 40,
     "isPlaying": true,
+    "audioDelay": 150,
+    "danmaku": null,
     "qualities": [
       { "qn": 80, "format": "dash", "label": "1080P高清", "now": true }
     ],
-    "capabilities": { "absoluteVolume": true, "seek": true, "quality": true }
+    "capabilities": {
+      "absoluteVolume": true,
+      "seek": true,
+      "quality": true,
+      "audioDelay": true
+    }
   }
 }
 ```
@@ -207,13 +235,16 @@ GET /api/remote/state?roomId=…
         "duration": 240,
         "volume": 40,
         "isPlaying": true,
+        "audioDelay": 150,
+        "danmaku": null,
         "qualities": [
           { "qn": 80, "format": "dash", "label": "1080P高清", "now": true }
         ],
         "capabilities": {
           "absoluteVolume": true,
           "seek": true,
-          "quality": true
+          "quality": true,
+          "audioDelay": true
         }
       }
     }
@@ -286,15 +317,19 @@ POST /api/remote/command?roomId=…
 
 ### 6.4 命令全集
 
-| 命令           | payload                             | 说明                                    |
-| -------------- | ----------------------------------- | --------------------------------------- |
-| `play`         | 无                                  | 继续播放                                |
-| `pause`        | 无                                  | 暂停                                    |
-| `seek`         | `{"seconds": number}`               | 跳到指定秒数，`seconds >= 0`            |
-| `setQuality`   | `{"qn": number, "format"?: string}` | 切换档位，`format` 原样取自 `qualities` |
-| `setVolume`    | `{"volume": number}`                | 绝对音量，0–100                         |
-| `changeVolume` | `{"increase": boolean}`             | 相对音量，`true` 增大                   |
-| `recast`       | 无                                  | 从头重新投屏当前歌曲                    |
+| 命令            | payload                             | 说明                                                |
+| --------------- | ----------------------------------- | --------------------------------------------------- |
+| `play`          | 无                                  | 继续播放                                            |
+| `pause`         | 无                                  | 暂停                                                |
+| `seek`          | `{"seconds": number}`               | 跳到指定秒数，`seconds >= 0`                        |
+| `setQuality`    | `{"qn": number, "format"?: string}` | 切换档位，`format` 原样取自 `qualities`             |
+| `setVolume`     | `{"volume": number}`                | 绝对音量，0–100                                     |
+| `changeVolume`  | `{"increase": boolean}`             | 相对音量，`true` 增大                               |
+| `setAudioDelay` | `{"milliseconds": number}`          | 声音偏移，-5000 到 5000 的整数，含义同 `audioDelay` |
+| `setDanmaku`    | `{"enabled": boolean}`              | 开关弹幕                                            |
+| `recast`        | 无                                  | 从头重新投屏当前歌曲                                |
+
+`setAudioDelay` 会使执行端重新加载当前歌曲，控制端在用户确认数值后发送一次，不随加减连续发送。
 
 命令是输入事件，服务端校验后转发，不返回执行结果。执行时长、执行结果、重复命令的处理由执行端内部决定。
 
@@ -318,13 +353,17 @@ POST /api/remote/command?roomId=…
 
 ## 9. 版本兼容
 
-- `v` 固定为 `1`；新增字段不提升版本。
+- `v` 固定为 `1`，服务端拒绝其他值的注册；新增字段或命令不提升版本。
 - 接收方忽略无法识别的 `type` 与未知字段。
-- 变更已有字段语义或命令参数形式时提升 `v`。
+- 已有字段的语义和命令的参数形式不再变更；需要变更时新增字段或命令。
+- 控制端按 `capabilities` 判断功能是否可用，不按执行端的应用版本判断。
+- 新增控制功能时，在 `capabilities` 中增加对应的布尔字段，取值按第 4 节的三种情况上报。
+- 服务端转发快照时保留字段缺失的状态，不补默认值。
+- 服务端只转发已登记的能力字段和命令，新增时须同步更新服务端。
 
 ## 10. 范围
 
-协议不包含：弹幕、投屏设备发现与切换、队列操作（上一首/下一首使用房间既有接口 `/api/prevSong`、`/api/nextSong`）、分 P 切换。
+协议不包含：投屏设备发现与切换、队列操作（上一首/下一首使用房间既有接口 `/api/prevSong`、`/api/nextSong`）、分 P 切换。
 
 分 P 切换由控制端修改当前歌曲的链接完成，执行端按歌单同步换源，与执行端版本无关：
 
