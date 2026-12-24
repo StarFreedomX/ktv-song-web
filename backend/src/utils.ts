@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
 import {
   BilibiliSearchVideo,
   BilibiliVideoPart,
@@ -871,19 +871,50 @@ async function resolveBilibiliData(inputUrl: string) {
       }
     };
 
+    const startedAt = Date.now();
+    let response: AxiosResponse | undefined;
+    let requestError = "";
     try {
-      const response = await axios(parsedInputUrl.href, {
+      response = await axios(parsedInputUrl.href, {
         timeout: 10000,
         maxRedirects: 0,
         validateStatus: (status) => status >= 200 && status < 400,
         headers: { "User-Agent": "Mozilla/5.0..." },
       });
-      targetUrl = getRedirectTarget(response.headers["location"]);
     } catch (error: unknown) {
-      const location = axios.isAxiosError(error)
-        ? error.response?.headers?.location
-        : undefined;
-      targetUrl = getRedirectTarget(location);
+      if (axios.isAxiosError(error)) {
+        response = error.response;
+        requestError = `${error.code ?? ""} ${error.message}`.trim();
+      } else {
+        requestError = String(error);
+      }
+    }
+    const location = response?.headers?.location;
+    targetUrl = getRedirectTarget(location);
+
+    // 没解析出视频时歌单会存下原短链，记录 B 站当时的响应供查因。
+    const target = new URL(targetUrl);
+    if (
+      !/BV[a-zA-Z0-9]{10}/i.test(target.pathname) &&
+      !resolveBilibiliBangumi(target)
+    ) {
+      const detail = [
+        `耗时=${Date.now() - startedAt}ms`,
+        `状态=${response?.status ?? "无响应"}`,
+        requestError && `错误=${requestError}`,
+        // 跳转地址的查询参数带有分享者的设备标识，不写入日志。
+        location
+          ? `跳转=${target.origin}${target.pathname}`
+          : response &&
+            `响应=${(JSON.stringify(response.data) ?? "").slice(0, 200)}`,
+        response?.headers?.["x-cache-webcdn"] &&
+          `节点=${response.headers["x-cache-webcdn"]}`,
+      ];
+      ktvLogger.warn(
+        "B 站短链解析失败：",
+        `${parsedInputUrl.origin}${parsedInputUrl.pathname}`,
+        ...detail.filter(Boolean),
+      );
     }
   }
 
