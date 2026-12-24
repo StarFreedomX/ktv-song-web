@@ -8,7 +8,6 @@ import {
   shallowRef,
   useTemplateRef,
 } from "vue";
-import { prepareDotNumber } from "@/features/year-report/canvas/dotNumber";
 import { loadFonts, NUMERIC, SANS } from "@/features/year-report/lettering";
 import { scrollBehavior } from "@/features/year-report/motion";
 import CoverPage from "@/features/year-report/pages/CoverPage.vue";
@@ -67,17 +66,13 @@ async function open(name: string) {
   busy.value = true;
   error.value = "";
   try {
-    const [report, { songs }] = await Promise.all([
-      fetchPersonReport(name),
-      loadSite(),
-    ]);
+    const [report] = await Promise.all([fetchPersonReport(name), loadSite()]);
     fontsReady.value = false;
     person.value = report;
     layout.value++;
     // 先把页面放进来，再按上面实际出现的字加载字体
     await nextTick();
     await loadFonts(deck.value?.textContent ?? "");
-    prepareDotNumber(songs);
     fontsReady.value = true;
     await nextTick();
   } catch (err) {

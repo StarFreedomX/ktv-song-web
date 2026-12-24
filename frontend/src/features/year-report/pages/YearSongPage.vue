@@ -6,8 +6,7 @@ import ReportPage from "../components/ReportPage.vue";
 import SongCover from "../components/SongCover.vue";
 import StarBurst from "../components/StarBurst.vue";
 import { formatDay, textWidth } from "../format";
-import { softShadow } from "../lettering";
-import { isWideScreen, prefersReducedMotion, tween } from "../motion";
+import { prefersReducedMotion, tween } from "../motion";
 import type { PersonReport } from "../types";
 import { REPORT_YEAR } from "../yearReportApi";
 
@@ -30,43 +29,45 @@ const lines = computed(() => [
   `这一年一共点了 ${song.value.count} 场`,
 ]);
 const titleSize = computed(() => {
-  const [limit, share] = isWideScreen() ? [4.6, 78] : [11.5, 150];
-  const size = Math.min(limit, share / textWidth(song.value.title));
-  return `clamp(24px, ${size.toFixed(1)}vw, 84px)`;
+  // 按相纸宽度排一到两行，左右各留一颗星的位置。
+  const size = Math.min(11.2, 155 / textWidth(song.value.title));
+  return `clamp(15px, ${size.toFixed(1)}cqw, 56px)`;
 });
 
+const title = useTemplateRef<HTMLElement>("title");
 const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
-const picture = useTemplateRef<HTMLElement>("picture");
-const pictureWidth = ref<string>();
+const hue = ref(218);
 let background: ReturnType<typeof createHalftoneBackground> | undefined;
 
 async function prepare() {
+  // 英文歌名会按单词折行，字体加载完后再按实际行数调一次。
+  const heading = title.value!;
+  const style = getComputedStyle(heading);
+  const base = parseFloat(style.fontSize);
+  let size = base;
+  while (
+    size > 14 &&
+    heading.offsetHeight > parseFloat(style.lineHeight) * 2 + 1
+  ) {
+    size = Math.max(14, size - 2);
+    heading.style.fontSize = `${size / base}em`;
+  }
   background = createHalftoneBackground(
     canvas.value!,
     song.value.cover,
     song.value.title,
   );
-  fitPicture();
-  if (prefersReducedMotion()) (await background)(1);
-}
-
-/** 歌名占两行时，封面缩小一点，把位置让给下面的字。 */
-function fitPicture() {
-  if (isWideScreen()) return;
-  const stage = picture.value!.parentElement!;
-  const first = stage.firstElementChild as HTMLElement;
-  const last = stage.lastElementChild as HTMLElement;
-  const content = last.offsetTop + last.offsetHeight - first.offsetTop;
-  const overflow = content + 8 - stage.clientHeight;
-  if (overflow > 0)
-    pictureWidth.value = `${Math.max(150, picture.value!.offsetWidth - overflow * 1.62)}px`;
+  const result = await background;
+  hue.value = result.hue;
+  if (prefersReducedMotion()) result.draw(1);
 }
 
 function play() {
+  if (prefersReducedMotion()) return;
   // 封面变清楚之后，背景网点再铺开
   setTimeout(async () => {
-    const draw = await background;
-    if (draw) tween(1100, draw);
+    const result = await background;
+    if (result) tween(1100, result.draw);
   }, 1300);
 }
 </script>
@@ -74,6 +75,7 @@ function play() {
 <template>
   <ReportPage
     class="year-song"
+    :style="{ '--hue': hue }"
     skin="blue"
     :lines
     :lines-delay="2"
@@ -81,27 +83,25 @@ function play() {
     @play="play"
   >
     <template #art><canvas ref="canvas"></canvas></template>
-    <p class="heading" :style="{ textShadow: softShadow }">
-      你的 {{ REPORT_YEAR }} 年度歌曲
-    </p>
-    <div ref="picture" class="picture" :style="{ width: pictureWidth }">
-      <PhotoFrame class="frame" :song effect="revealing" />
+    <p class="heading">你的 {{ REPORT_YEAR }} 年度歌曲</p>
+    <div class="picture">
+      <PhotoFrame :song effect="revealing" />
       <StarBurst class="count" :value="song.count" unit="场" />
+      <div class="caption" :style="{ fontSize: titleSize }">
+        <h2 ref="title">{{ song.title }}</h2>
+        <p v-if="song.artist" class="artist">{{ song.artist }}</p>
+      </div>
     </div>
-    <h2 :style="{ fontSize: titleSize }">{{ song.title }}</h2>
-    <p v-if="song.artist" class="note" :style="{ textShadow: softShadow }">
-      {{ song.artist }}
-    </p>
-    <p class="note" :style="{ textShadow: softShadow }">{{ popularity }}</p>
+    <p class="note">{{ popularity }}</p>
     <div v-if="others.length" class="others">
       <div
         v-for="(other, i) in others"
         :key="other.title"
-        :style="{ textShadow: softShadow, '--i': i }"
+        :style="{ '--i': i }"
       >
         <SongCover class="photo" :song="other" />
         <p>{{ other.title }}</p>
-        {{ other.count }} 场
+        <span>{{ other.count }} 场</span>
       </div>
     </div>
   </ReportPage>
@@ -110,7 +110,19 @@ function play() {
 <style scoped>
 .year-song {
   --burst-delay: 1.85s;
-  background: var(--pink);
+  background: radial-gradient(
+    ellipse 104% 66% at 50% 18%,
+    hsl(var(--hue) 86% 57%),
+    hsl(calc(var(--hue) + 8) 75% 40%) 55%,
+    hsl(calc(var(--hue) + 22) 66% 14%)
+  );
+}
+
+.year-song :deep(.lines) {
+  font-size: clamp(18px, min(6.6vw, 6.6vh), 50px);
+}
+.year-song :deep(.lines .glow) {
+  opacity: 0.2;
 }
 
 canvas {
@@ -118,129 +130,218 @@ canvas {
   inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0.46;
+  mask-image: linear-gradient(#000 4%, #0007 36%, transparent 70%);
+}
+
+.year-song :deep(.stage) {
+  container-type: size;
+  align-items: center;
+  text-align: center;
 }
 
 .heading {
-  margin-bottom: clamp(26px, 5.4vh, 54px);
-  font-size: clamp(23px, 6.9vw, 34px);
-  line-height: normal;
-  text-align: center;
+  margin-bottom: 7cqh;
+  font-size: clamp(20px, min(6.9vw, 4.6cqh), 34px);
+  line-height: 1.16;
+  text-shadow: 0 2px 4px #13112b80;
 }
 
 .picture {
   position: relative;
-  width: min(94%, 560px, 62vh);
-  margin-inline: auto;
+  container-type: inline-size;
+  width: min(96%, 50cqh, 480px);
   rotate: -3deg;
-}
-
-.frame {
-  box-shadow: 0 12px 0 rgb(109 6 54 / 45%);
+  border-radius: 5px;
+  background: #fff;
+  box-shadow:
+    0 10px 0 #10104552,
+    0 18px 42px #0805443d;
 }
 
 .count {
-  right: -6%;
-  top: -13%;
-  width: clamp(96px, 26vw, 160px);
+  right: -4%;
+  top: -9%;
+  width: 28%;
   rotate: 12deg;
-  font-size: clamp(36px, 10vw, 62px);
+  font-size: 11.5cqw;
+}
+
+.caption {
+  position: relative;
+  padding: 1cqw 8cqw 6cqw;
+}
+
+.caption::before,
+.caption::after {
+  content: "";
+  position: absolute;
+  top: 40%;
+  width: 3cqw;
+  aspect-ratio: 0.73;
+  background: #ffca1c;
+  clip-path: polygon(
+    50% 0%,
+    63% 39%,
+    100% 50%,
+    63% 60%,
+    50% 100%,
+    37% 60%,
+    0 50%,
+    37% 39%
+  );
+}
+.caption::before {
+  left: 3.5cqw;
+}
+.caption::after {
+  right: 3.5cqw;
 }
 
 h2 {
-  margin-top: clamp(18px, 3.4vh, 34px);
+  font-size: 1em;
+  color: #151241;
   font-weight: 900;
+  letter-spacing: -0.025em;
   line-height: 1.14;
-  text-align: center;
-  text-shadow: var(--outline);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-.note {
-  margin-top: 6px;
-  font-size: clamp(16px, 4.3vw, 22px);
-  line-height: normal;
-  text-align: center;
-}
-
-.others {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  width: min(100%, 620px);
-  margin: clamp(16px, 3vh, 30px) auto 0;
-}
-
-.others div {
-  min-width: 0;
-  font-size: clamp(12.5px, 3.3vw, 16px);
-  line-height: 1.3;
-  text-align: center;
-}
-
-.others .photo {
-  margin-bottom: 6px;
-  border: 4px solid #fff;
-  border-radius: 3px;
-}
-
-.others p {
+.artist {
+  margin-top: 1.5cqw;
+  color: hsl(var(--hue) 70% 36%);
+  font-size: clamp(13px, 5cqw, 22px);
+  font-weight: 800;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.note {
+  margin-top: 4.5cqh;
+  font-size: clamp(14px, 4.15vw, 21px);
+  line-height: 1.2;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 4px #13112b80;
+}
+
+.others {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 72cqh, 550px);
+  margin-top: 3.4cqh;
+}
+
+.others div {
+  display: flex;
+  flex-direction: column;
+  width: calc((100% - 30px) / 4);
+  font-size: clamp(13px, min(3.3vw, 2.25cqh), 16px);
+  line-height: 1.18;
+  font-weight: 700;
+  text-align: center;
+}
+
+.others .photo {
+  margin-bottom: 7px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #ffffff60;
+}
+
+.others p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding-bottom: 0.1em;
+}
+
+.others span {
+  margin-top: auto;
+  padding-top: 3px;
+  color: #ffffffcf;
+  font-weight: 600;
+}
+
 @media (max-height: 700px) {
   .picture {
-    width: min(66%, 46vh);
+    width: min(90%, 49cqh);
+  }
+  .count {
+    top: -5%;
+  }
+  .others {
+    margin-top: 2.6cqh;
   }
 }
 
-@media (min-width: 800px) {
+@media (min-width: 800px), (min-aspect-ratio: 6/5) {
   .year-song :deep(.stage) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: repeat(5, auto);
+    grid-template-rows: repeat(3, auto);
     align-content: center;
-    column-gap: 60px;
-  }
-
-  .year-song :deep(.stage) > * {
-    grid-column: 2;
-  }
-
-  .year-song :deep(.stage) > .picture {
-    grid-column: 1;
-    grid-row: 1/6;
-    align-self: center;
-    width: min(100%, 64vh);
-  }
-
-  .heading {
-    margin-bottom: 12px;
-  }
-
-  .heading,
-  h2,
-  .note {
+    column-gap: 6%;
     text-align: left;
   }
 
-  h2 {
-    margin-top: 0;
+  .picture {
+    grid-column: 1;
+    grid-row: 1/4;
+    width: min(98%, 83cqh);
+    margin-inline: auto;
+    text-align: center;
   }
 
+  .heading {
+    margin-bottom: 0;
+    font-size: clamp(19px, min(3.7vw, 10cqh), 52px);
+  }
+  .note {
+    margin-top: 16px;
+  }
   .others {
-    margin-inline: 0;
+    width: min(100%, 140cqh);
+    margin-top: clamp(10px, 5cqh, 46px);
+    justify-content: flex-start;
   }
 }
 
+@media (max-height: 600px) {
+  .others p {
+    -webkit-line-clamp: 1;
+  }
+}
+@media (max-height: 500px) {
+  .picture {
+    width: min(96%, 77cqh);
+  }
+
+  .year-song {
+    --page-top: max(20px, env(safe-area-inset-top));
+  }
+  .note {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .others {
+    gap: 6px;
+  }
+  .others .photo {
+    margin-bottom: 4px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .picture {
     animation: punch 0.5s 1.3s cubic-bezier(0.2, 1.3, 0.4, 1);
   }
 
-  h2 {
+  .caption {
     animation: year-pop 0.45s 1.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
   }
 
@@ -254,14 +355,8 @@ h2 {
 }
 
 @keyframes punch {
-  0% {
-    transform: none;
-  }
   30% {
-    transform: scale(1.16) rotate(3deg);
-  }
-  100% {
-    transform: none;
+    transform: scale(1.06) rotate(3deg);
   }
 }
 </style>

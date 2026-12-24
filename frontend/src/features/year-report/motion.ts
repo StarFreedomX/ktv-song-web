@@ -22,10 +22,12 @@ export function tween(
 export const isWideScreen = () => innerWidth >= 800;
 
 /** 画布按屏幕像素密度放大，最多 2 倍。 */
-export function fitCanvas(canvas: HTMLCanvasElement) {
+export function fitCanvas(
+  canvas: HTMLCanvasElement,
+  width = innerWidth,
+  height = innerHeight,
+) {
   const ratio = Math.min(2, devicePixelRatio || 1);
-  const width = innerWidth;
-  const height = innerHeight;
   canvas.width = width * ratio;
   canvas.height = height * ratio;
   const context = canvas.getContext("2d")!;

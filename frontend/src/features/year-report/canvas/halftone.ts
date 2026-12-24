@@ -77,6 +77,30 @@ export function fillHalftone(
   context.fill();
 }
 
+/** 用小图里鲜明的颜色估算色相。无封面或近似灰度时沿用默认蓝色。 */
+function coverHue(image: HTMLImageElement | null) {
+  if (!image) return 218;
+  const sample = document.createElement("canvas");
+  sample.width = 24;
+  sample.height = 15;
+  const ctx = sample.getContext("2d")!;
+  ctx.drawImage(image, 0, 0, sample.width, sample.height);
+  const { data } = ctx.getImageData(0, 0, sample.width, sample.height);
+  let x = 0,
+    y = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i],
+      g = data[i + 1],
+      b = data[i + 2];
+    // 三个通道沿色环相隔 120°，灰色相互抵消。
+    x += r - (g + b) / 2;
+    y += (Math.sqrt(3) / 2) * (g - b);
+  }
+  return Math.hypot(x, y) < sample.width * sample.height * 6
+    ? 218
+    : Math.round((Math.atan2(y, x) * 180) / Math.PI);
+}
+
 /** 年度歌曲页背景：封面网点，按进度从中心向外铺开。 */
 export async function createHalftoneBackground(
   canvas: HTMLCanvasElement,
@@ -104,11 +128,12 @@ export async function createHalftoneBackground(
     },
   );
   const reach = Math.hypot(width, height) / 2;
-  return (progress: number) => {
+  const draw = (progress: number) => {
     context.clearRect(0, 0, width, height);
-    fillHalftone(context, grid, "#a30a48", (x, y) => {
+    fillHalftone(context, grid, "#100a2e", (x, y) => {
       const distance = Math.hypot(x - width / 2, y - height / 2) / reach;
       return Math.max(0, Math.min(1, (progress * 1.6 - distance) * 1.8));
     });
   };
+  return { draw, hue: coverHue(image) };
 }

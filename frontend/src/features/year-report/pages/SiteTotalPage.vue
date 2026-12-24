@@ -14,10 +14,11 @@ const FACTS = [
   { key: "uniqueSongs", unit: "首不同的歌", color: "#3fe6bd", tilt: "-1.5deg" },
 ] as const;
 
+const stage = useTemplateRef<HTMLCanvasElement>("stage");
 const canvas = useTemplateRef<HTMLCanvasElement>("canvas");
 let draw: ((progress: number) => void) | undefined;
 function prepare() {
-  draw = createDotNumber(canvas.value!, props.site.songs);
+  draw = createDotNumber(canvas.value!, stage.value!, props.site.songs);
   draw(prefersReducedMotion() ? 1 : 0);
 }
 </script>
@@ -33,7 +34,10 @@ function prepare() {
     @prepare="prepare"
     @play="tween(2100, (progress) => draw?.(progress))"
   >
-    <template #art><canvas ref="canvas"></canvas></template>
+    <div class="concert" aria-hidden="true">
+      <canvas ref="stage"></canvas>
+      <canvas ref="canvas"></canvas>
+    </div>
     <div class="facts">
       <div
         v-for="(fact, i) in FACTS"
@@ -48,7 +52,30 @@ function prepare() {
 
 <style scoped>
 .site-total {
-  background: var(--night);
+  background: radial-gradient(
+    ellipse 92% 56% at 50% 25%,
+    #401577,
+    #21104d 58%,
+    #100a2e
+  );
+}
+
+.site-total :deep(.stage) {
+  max-width: none;
+}
+
+.concert {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: calc(-1 * var(--page-top)) calc(-1 * var(--gutter)) 0;
+}
+
+.site-total :deep(.lines) {
+  font-size: clamp(18px, min(6.6vw, 6.6vh), 50px);
+}
+.site-total :deep(.lines .glow) {
+  opacity: 0.2;
 }
 
 canvas {
@@ -59,8 +86,7 @@ canvas {
 }
 
 .facts {
-  position: absolute;
-  inset: auto 0 2vh;
+  margin-bottom: clamp(16px, 5.8vh, 56px);
   display: flex;
   justify-content: center;
   gap: clamp(8px, 2.6vw, 26px);
@@ -70,7 +96,8 @@ canvas {
   flex: 1;
   max-width: 220px;
   padding: 11px 6px 10px;
-  border-radius: 10px;
+  border-radius: 7px;
+  box-shadow: 0 4px #04011550;
   color: var(--ink);
   font-size: clamp(13px, 3.5vw, 17px);
   line-height: normal;
@@ -87,7 +114,7 @@ canvas {
 
 @media (min-width: 800px) and (max-height: 960px) {
   .facts {
-    bottom: 4vh;
+    margin-bottom: 2vh;
   }
 }
 

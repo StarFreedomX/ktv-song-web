@@ -1,108 +1,122 @@
-import { createRandom, formatNumber } from "../format";
+import { createRandom } from "../format";
 import { NUMERIC } from "../lettering";
-import { fitCanvas, isWideScreen } from "../motion";
+import { fitCanvas } from "../motion";
+import { drawConcert, LIGHTS, sparkle } from "./concert";
 
-const COLORS = ["#ff3377", "#ffdf2b", "#5b93ff", "#3fe6bd", "#fff"];
-const WHITE = COLORS.length - 1;
+const COLORS = [...LIGHTS, "#fff"];
 
 interface Dot {
   x: number;
   y: number;
-  /** 飞入前的位置 */
   fromX: number;
   fromY: number;
   delay: number;
 }
 
-interface DotLayout {
-  key: string;
-  dots: Dot[][];
-  step: number;
+/** 逐位量字，去掉字形自带的边距。每位用一种灯色，窄屏也只排一行。 */
+function numberMask(total: number, aspect: number) {
+  const mask = document.createElement("canvas");
+  mask.width = 1000;
+  mask.height = Math.round(mask.width * aspect);
+  const ctx = mask.getContext("2d", { willReadFrequently: true })!;
+  ctx.font = `400 200px ${NUMERIC}`;
+  const digits = [...String(total)].map((text) => {
+    const m = ctx.measureText(text);
+    return {
+      text,
+      left: m.actualBoundingBoxLeft,
+      top: m.actualBoundingBoxAscent,
+      width: m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
+      height: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent,
+    };
+  });
+  const gap = 16;
+  const scale =
+    (mask.width - gap * (digits.length - 1)) /
+    digits.reduce((sum, digit) => sum + digit.width, 0);
+  let left = 0;
+  const edges = digits.map((digit) => {
+    ctx.setTransform(scale, 0, 0, mask.height / digit.height, left, 0);
+    ctx.fillText(digit.text, digit.left, digit.top);
+    left += digit.width * scale + gap;
+    return left - gap;
+  });
+  return {
+    edges,
+    width: mask.width,
+    height: mask.height,
+    pixels: ctx.getImageData(0, 0, mask.width, mask.height).data,
+  };
 }
 
-let cached: DotLayout | undefined;
-
-/** 用正好 total 个点拼出 total 这个数字：二分找点距，再随机去掉多出来的。 */
-function layoutDots(total: number, width: number, height: number): DotLayout {
-  const key = `${total}@${width}x${height}`;
-  if (cached?.key === key) return cached;
-  const wide = isWideScreen();
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d", { willReadFrequently: true })!;
-  const text = formatNumber(total);
-  const lines = wide
-    ? [text]
-    : [text.slice(0, 3), text.slice(3)].filter(Boolean);
-
-  let size = wide ? Math.min(width * 0.27, height * 0.5) : width * 0.5;
-  const setFont = () => (context.font = `400 ${size}px ${NUMERIC}`);
-  setFont();
-  const limit = width * (wide ? 0.86 : 0.9);
-  while (Math.max(...lines.map((l) => context.measureText(l).width)) > limit) {
-    size *= 0.97;
-    setFont();
+/** 二分找点距，再随机去掉多余的点，保证一首歌对应一个光点。 */
+function layoutDots(total: number, width: number, height: number) {
+  const span = Math.min(width * 0.915, height * 1.8, 1030);
+  const digitHeight = Math.min(span * 0.3, height * 0.44);
+  const mask = numberMask(total, digitHeight / span);
+  const scale = span / mask.width;
+  const left = (width - span) / 2;
+  // 横屏时往上挪，给舞台灯束留出空间。
+  const center = Math.min(height / 2, height * 0.65 - digitHeight / 2);
+  const top = center - digitHeight / 2;
+  const positions: number[] = [];
+  function place(step: number) {
+    positions.length = 0;
+    for (let y = 0, row = 0; y < mask.height; y += step * 0.866, row++)
+      for (let x = row % 2 ? step / 2 : 0; x < mask.width; x += step)
+        if (mask.pixels[((y | 0) * mask.width + (x | 0)) * 4 + 3] > 120)
+          positions.push(x, y);
+    return positions.length / 2;
   }
-  context.textAlign = "center";
-  const top = (height * 0.76 - size * 1.75) / 2;
-  lines.forEach((line, i) =>
-    context.fillText(
-      line,
-      width / 2,
-      wide ? height * 0.5 : top + size * (0.82 + i * 0.95),
-    ),
-  );
-
-  const pixels = context.getImageData(0, 0, width, height).data;
-  const place = (step: number) => {
-    const points: [number, number][] = [];
-    for (let y = 0, row = 0; y < height; y += step * 0.866, row++)
-      for (let x = row % 2 ? step / 2 : 0; x < width; x += step)
-        if (pixels[((y | 0) * width + (x | 0)) * 4 + 3] > 120)
-          points.push([x, y]);
-    return points;
-  };
-  let step = 1;
-  let upper = 20;
-  for (let i = 0; i < 22; i++) {
+  let step = 0.5;
+  let upper = mask.height;
+  for (let i = 0; i < 20; i++) {
     const middle = (step + upper) / 2;
-    if (place(middle).length >= total) step = middle;
+    if (place(middle) >= total) step = middle;
     else upper = middle;
   }
-  const points = place(step);
+  place(step);
   const random = createRandom(7);
-  while (points.length > total)
-    points.splice((random() * points.length) | 0, 1);
+  while (positions.length > total * 2)
+    positions.splice(Math.floor((random() * positions.length) / 2) * 2, 2);
 
-  const colorAt = (x: number, y: number) =>
-    wide
-      ? [0.325, 0.52, 0.72].filter((edge) => x >= width * edge).length
-      : (y > top + size * 0.99 ? 2 : 0) + (x > width * 0.52 ? 1 : 0);
   const dots: Dot[][] = COLORS.map(() => []);
-  for (const [x, y] of points) {
+  const glints: Dot[] = [];
+  for (let i = 0; i < positions.length; i += 2) {
+    const x = positions[i];
+    const digit = mask.edges.findIndex((edge) => x <= edge);
     const angle = random() * Math.PI * 2;
     const distance = (0.5 + random()) * Math.max(width, height) * 0.7;
-    dots[random() < 0.1 ? WHITE : colorAt(x, y)].push({
-      x,
-      y,
+    const dot = {
+      x: left + x * scale,
+      y: top + positions[i + 1] * scale,
       fromX: width / 2 + Math.cos(angle) * distance,
       fromY: height / 2 + Math.sin(angle) * distance,
       delay: random() * 0.35,
-    });
+    };
+    dots[random() < 0.08 ? LIGHTS.length : digit % LIGHTS.length].push(dot);
+    if (random() * total < 13) glints.push(dot);
   }
-  return (cached = { key, dots, step });
+  return {
+    dots,
+    glints,
+    radius: step * scale * 0.47,
+    bounds: { span, center, digitHeight },
+  };
 }
 
-/** 提前算好点的位置，翻到这一页时不用等。 */
-export const prepareDotNumber = (total: number) =>
-  layoutDots(total, innerWidth, innerHeight);
-
-/** 返回按进度绘制的函数，点从四周飞来拼成数字。 */
-export function createDotNumber(canvas: HTMLCanvasElement, total: number) {
-  const { context, width, height } = fitCanvas(canvas);
-  const { dots, step } = layoutDots(total, width, height);
-  const radius = step * 0.43;
+export function createDotNumber(
+  canvas: HTMLCanvasElement,
+  stage: HTMLCanvasElement,
+  total: number,
+) {
+  const { context, width, height } = fitCanvas(
+    canvas,
+    canvas.clientWidth,
+    canvas.clientHeight,
+  );
+  const { dots, glints, radius, bounds } = layoutDots(total, width, height);
+  drawConcert(stage, width, height, bounds);
   return (progress: number) => {
     context.clearRect(0, 0, width, height);
     dots.forEach((group, i) => {
@@ -118,5 +132,11 @@ export function createDotNumber(canvas: HTMLCanvasElement, total: number) {
       }
       context.fill();
     });
+    if (progress > 0.85) {
+      context.globalAlpha = (progress - 0.85) / 0.15;
+      for (const dot of glints)
+        sparkle(context, dot.x, dot.y, 3 + dot.delay * 10, "#ffffff");
+      context.globalAlpha = 1;
+    }
   };
 }

@@ -108,6 +108,3 @@ export function outlineShadow(
   );
   return `${ring},0 0 ${glow}em ${last}`;
 }
-
-/** 单色细描边，用在粉底的正文上。 */
-export const softShadow = ringShadow(0.09, 12, () => "#9c0a45");
