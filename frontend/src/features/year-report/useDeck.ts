@@ -80,7 +80,8 @@ export function provideDeck(
       key === "ArrowDown" || key === "PageDown" || (key === " " && !shiftKey);
     const up =
       key === "ArrowUp" || key === "PageUp" || (key === " " && shiftKey);
-    if (!deck || (!down && !up)) return;
+    // 等待字体时报告页已挂载，窗口级按键也要遵守容器的禁用状态。
+    if (!deck || deck.inert || (!down && !up)) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (target.matches("input")) return;
     if (key === " " && target.matches("button, a")) return;

@@ -3,6 +3,7 @@ import { onMounted, useTemplateRef, watch } from "vue";
 import { createCoverWall, type WallTile } from "../canvas/coverWall";
 
 const props = defineProps<{ tiles: WallTile[]; light: string; dark: string }>();
+const emit = defineEmits<{ ready: [rows: HTMLCanvasElement[]] }>();
 const rows = useTemplateRef<HTMLElement>("rows");
 
 onMounted(() =>
@@ -10,7 +11,9 @@ onMounted(() =>
     () => props.tiles,
     async (tiles) => {
       const canvases = await createCoverWall(tiles, props.light, props.dark);
-      if (tiles === props.tiles) rows.value?.replaceChildren(...canvases);
+      if (tiles !== props.tiles || !rows.value) return;
+      rows.value.replaceChildren(...canvases);
+      emit("ready", canvases);
     },
     { immediate: true },
   ),

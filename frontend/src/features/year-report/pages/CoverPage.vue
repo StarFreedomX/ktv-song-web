@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  ref,
+  shallowRef,
+  useTemplateRef,
+} from "vue";
 import { useRoomSettings } from "@/features/room/useRoomSettings";
 import ComfirmButton from "@/modals/components/ComfirmButton.vue";
 import CoverWall from "../components/CoverWall.vue";
@@ -18,6 +24,7 @@ const emit = defineEmits<{ open: [name: string]; clearError: [] }>();
 
 const name = ref(useRoomSettings().value.nickname);
 const input = useTemplateRef<HTMLInputElement>("input");
+const rows = shallowRef<HTMLCanvasElement[]>([]);
 const tiles = computed(() => props.wall.map((cover) => ({ cover })));
 
 // 停在这页时，到点自动能查看
@@ -44,8 +51,9 @@ defineExpose({
 <template>
   <ReportPage class="cover-page">
     <template #art>
-      <CoverWall :tiles light="#ff86ae" dark="#a80c4a" />
+      <CoverWall :tiles light="#ff86ae" dark="#a80c4a" @ready="rows = $event" />
     </template>
+    <template #front><slot :rows /></template>
     <div class="logo"><KaraliveMark />karalive</div>
     <div class="title">
       <KaraokeLine as="h1" :text="title" skin="violet" :delay="0.5" />

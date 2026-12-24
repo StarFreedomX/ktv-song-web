@@ -8,8 +8,8 @@ import {
   shallowRef,
   useTemplateRef,
 } from "vue";
+import AdmissionTicket from "@/features/year-report/components/AdmissionTicket.vue";
 import { loadFonts, NUMERIC, SANS } from "@/features/year-report/lettering";
-import { scrollBehavior } from "@/features/year-report/motion";
 import CoverPage from "@/features/year-report/pages/CoverPage.vue";
 import ReportPages from "@/features/year-report/ReportPages.vue";
 import type { PersonReport, SiteReport } from "@/features/year-report/types";
@@ -32,6 +32,7 @@ const person = shallowRef<PersonReport>();
 const started = ref(false);
 const fontsReady = ref(false);
 const busy = ref(false);
+const checking = ref(false);
 const error = ref("");
 /** 换人或窗口宽度变化时重建所有页面。 */
 const layout = ref(0);
@@ -57,7 +58,7 @@ onMounted(async () => {
 onUnmounted(syncThemeColor);
 
 async function open(name: string) {
-  if (busy.value) return;
+  if (busy.value || checking.value) return;
   if (!name.trim()) {
     error.value = "先填昵称";
     cover.value?.focus();
@@ -75,16 +76,31 @@ async function open(name: string) {
     await loadFonts(deck.value?.textContent ?? "");
     fontsReady.value = true;
     await nextTick();
+    checking.value = true;
   } catch (err) {
     error.value =
       err instanceof Error ? err.message : "服务暂不可用，请稍后重试";
-    cover.value?.focus();
-    return;
   } finally {
     busy.value = false;
   }
+  if (error.value) {
+    await nextTick();
+    cover.value?.focus();
+  }
+}
+
+// 入场券只在查看时出现，回翻不再检票。印章淡出时让第一张小票开始打印。
+function enter() {
+  deck.value?.children[1]?.scrollIntoView({ behavior: "instant" });
+}
+
+async function closeTicket(admitted: boolean) {
+  checking.value = false;
+  if (admitted) return;
+  person.value = undefined;
+  fontsReady.value = false;
   await nextTick();
-  deck.value?.children[1]?.scrollIntoView({ behavior: scrollBehavior() });
+  cover.value?.select();
 }
 
 function restart() {
@@ -111,19 +127,30 @@ onBeforeUnmount(() => removeEventListener("resize", onResize));
 <template>
   <main
     ref="deck"
-    :class="['year-report', { busy }]"
+    :class="['year-report', { busy: busy || checking }]"
+    :inert="busy"
     :style="{ '--sans': SANS, '--num': NUMERIC }"
   >
     <template v-if="started">
       <CoverPage
         ref="cover"
+        v-slot="{ rows }"
         :title
         :wall
         :busy
         :error
         @open="open"
         @clear-error="error = ''"
-      />
+      >
+        <AdmissionTicket
+          v-if="checking && person"
+          :name="person.name"
+          :title
+          :rows
+          @enter="enter"
+          @close="closeTicket"
+        />
+      </CoverPage>
       <ReportPages
         v-if="person && site"
         :key="layout"
