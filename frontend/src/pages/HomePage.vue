@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen flex items-center justify-center p-4">
-    <div class="page-surface animate-pop w-full max-w-sm p-8">
+    <div class="page-surface home-card animate-pop w-full max-w-sm p-8">
       <header class="text-center mb-8">
         <BrandLogo as="h1" />
       </header>

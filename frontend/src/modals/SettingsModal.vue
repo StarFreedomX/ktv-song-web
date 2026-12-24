@@ -33,6 +33,12 @@
               :model-value="cfg.theme"
               @update:model-value="(val) => update('theme', val)"
             />
+            <SettingSwitch
+              v-if="getSeasonalTheme()"
+              title="节日装饰"
+              :model-value="cfg.seasonalTheme"
+              @update:model-value="(val) => update('seasonalTheme', val)"
+            />
           </SettingGroup>
 
           <SettingGroup title="点歌与跳转">
@@ -95,6 +101,7 @@ import SettingSegment from "@/modals/components/SettingSegment.vue";
 import SettingSwitch from "@/modals/components/SettingSwitch.vue";
 import SettingCollapse from "@/modals/components/SettingCollapse.vue";
 import { useBackdropClose } from "@/composables/useBackdropClose";
+import { getSeasonalTheme } from "@/features/seasonal/seasonalTheme";
 
 const props = defineProps({
   modelValue: Boolean,

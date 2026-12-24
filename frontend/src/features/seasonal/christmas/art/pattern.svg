@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="450" viewBox="0 0 660 450">
+  <defs>
+    <path id="star" d="M0-24 7-9 23-7 11 5 14 21 0 13-14 21-11 5-23-7-7-9Z" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    <g id="flake" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+      <path id="arm" d="M0-5V-25M-6-23 0-17 6-23M-5-14 0-9 5-14"/>
+      <use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+      <path d="M0-5 4.3-2.5V2.5L0 5-4.3 2.5V-2.5Z"/>
+    </g>
+    <path id="tree" d="M0-27 12-10H6L17 5H9L22 21H4V28H-4V21H-22L-9 5H-17L-6-10H-12Z" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+    <g id="bell">
+      <path d="M0-20C-12-20-14-9-15 1-16 8-22 10-22 15H22C22 10 16 8 15 1 14-9 12-20 0-20Z"/>
+      <circle cy="20" r="5.5"/><circle cy="-23" r="3.6" fill="none" stroke="#000" stroke-width="2.4"/>
+    </g>
+    <g id="ball">
+      <circle r="20" fill="none" stroke="#000" stroke-width="2.4"/>
+      <path d="M-4.5-28.5H4.5V-21H-4.5Z"/><path d="M0-28.5a3.5 3.5 0 1 1 .1 0" fill="none" stroke="#000" stroke-width="2"/>
+      <path d="M-17-5-11 1-5.5-5 0 1 5.5-5 11 1 17-5V4L11 10 5.5 4 0 10-5.5 4-11 10-17 4Z"/>
+    </g>
+    <path id="cane" d="M-9 27V-12A9.5 9.5 0 0 1 10-12V-7" fill="none" stroke="#000" stroke-width="8.5" stroke-dasharray="7 3.5"/>
+    <g id="gift"><path d="M-9-4H-1.2V10H-9ZM1.2-4H9V10H1.2ZM-10.5-9H-1.2V-5.5H-10.5ZM1.2-9H10.5V-5.5H1.2Z"/><path d="M0-9C-7-9-7-16 0-9 7-16 7-9 0-9Z" fill="none" stroke="#000" stroke-width="1.8"/></g>
+    <path id="plus" d="M-10.5 0H10.5M0-10.5V10.5" fill="none" stroke="#000" stroke-width="4.5"/>
+  </defs>
+  <use href="#star" transform="translate(141 48) rotate(8)"/><use href="#star" transform="translate(467 132) rotate(-8)"/>
+  <use href="#flake" transform="translate(306 32) rotate(10)"/><use href="#flake" transform="translate(601 121) rotate(-6)"/>
+  <use href="#tree" transform="translate(48 106) rotate(-10)"/><use href="#tree" transform="translate(370 194) rotate(8)"/>
+  <use href="#bell" transform="translate(81 219) rotate(14)"/><use href="#bell" transform="translate(414 303) rotate(-12)"/>
+  <use href="#ball" transform="translate(303 252)"/><use href="#ball" transform="translate(628 340)"/>
+  <use href="#cane" transform="translate(543 278) rotate(-16)"/><use href="#cane" transform="translate(212 377) rotate(18)"/>
+  <use href="#gift" transform="translate(54 316)"/><use href="#gift" transform="translate(247 316) rotate(-8)"/><use href="#gift" transform="translate(372 392) rotate(8)"/><use href="#gift" transform="translate(600 410)"/>
+  <use href="#plus" x="509" y="61"/><use href="#plus" x="156" y="427"/>
+  <g fill="none" stroke="#000">
+    <path d="M175 215 222 179M315 368 341 347M511 450 555 417M640 191 660 176" stroke-width="4"/>
+    <circle cx="372" cy="81" r="7.5" stroke-width="2"/><circle cx="164" cy="286" r="11" stroke-width="2"/><circle cx="490" cy="363" r="11" stroke-width="2"/>
+    <g stroke-width="2" opacity=".55"><circle cx="207" cy="98" r="7.5"/><circle cx="547" cy="180" r="7.5"/><circle cx="110" cy="150" r="5"/><circle cx="470" cy="235" r="5"/></g>
+    <path d="M636 29V45M628 37H644M285 398V414M277 406H293" stroke-width="2.4"/>
+    <path d="M61 403 70 396 76 398 85 387 91 389 104 373" stroke-width="3.5"/>
+  </g>
+</svg>

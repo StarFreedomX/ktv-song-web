@@ -1,13 +1,20 @@
 import { ref, watch } from "vue";
 import type { RoomSettings } from "@/types";
 import { applyTheme } from "@/theme";
+import { applySeasonalTheme } from "@/features/seasonal/seasonalTheme";
 
 const SETTINGS_KEY = "ktv_config";
 
+export function readStoredSettings(): Partial<RoomSettings> {
+  try {
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
 export function useRoomSettings() {
-  const localData: Partial<RoomSettings> = JSON.parse(
-    localStorage.getItem(SETTINGS_KEY) || "{}",
-  );
+  const localData = readStoredSettings();
 
   // 统一配置中缺失的字段仍读取旧存储键。
   const settings = ref<RoomSettings>({
@@ -25,6 +32,7 @@ export function useRoomSettings() {
     wsMode: localData.wsMode ?? localStorage.getItem("ktv_ws_mode") !== "false",
     bilibiliInstrumentalWarning: localData.bilibiliInstrumentalWarning ?? true,
     theme: localData.theme ?? "system",
+    seasonalTheme: localData.seasonalTheme ?? true,
   });
 
   watch(
@@ -36,6 +44,7 @@ export function useRoomSettings() {
   );
 
   watch(() => settings.value.theme, applyTheme);
+  watch(() => settings.value.seasonalTheme, applySeasonalTheme);
 
   return settings;
 }

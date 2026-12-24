@@ -1,0 +1,156 @@
+/* 圣诞装饰：只画在原有元素的伪元素上，不改变布局和点击范围。 */
+
+[data-season="christmas"] body::before {
+  mask-image: url("./art/pattern.svg");
+}
+
+/* 标题上的圣诞帽 */
+[data-season="christmas"] :is(.brand-title, .brand-logo-name) {
+  position: relative;
+  width: fit-content;
+}
+
+[data-season="christmas"] :is(.brand-title, .brand-logo-name)::after {
+  position: absolute;
+  top: -0.19em;
+  right: -0.34em;
+  width: 0.86em;
+  height: 0.68em;
+  background: url("./art/hat.svg") center / contain no-repeat;
+  content: "";
+  rotate: 16deg;
+  pointer-events: none;
+}
+
+/* 歌曲库的搜索栏贴近页顶，彩灯往上收 */
+[data-season="christmas"] body:has(.room-library-active) .christmas-lights {
+  translate: 0 -5px;
+}
+
+/* 卡片和底部导航上沿的积雪 */
+[data-season="christmas"] :is(.now-playing-card, .home-card, .nav-container) {
+  --snow-inset: 10px;
+}
+
+[data-season="christmas"] :is(.now-playing-card, .home-card) {
+  position: relative;
+}
+
+[data-season="christmas"]
+  :is(.now-playing-card, .home-card, .nav-container)::before {
+  position: absolute;
+  top: -8px;
+  right: var(--snow-inset);
+  left: var(--snow-inset);
+  height: 17px;
+  /* 深色下压暗积雪 */
+  background: url("./art/snow-cap.svg") center / 100% 100% no-repeat
+    light-dark(#ffffff, #ccd6e1);
+  background-blend-mode: multiply;
+  mask: url("./art/snow-cap.svg") center / 100% 100% no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+[data-season="christmas"] .home-card {
+  --snow-inset: 2px;
+}
+
+[data-season="christmas"] .home-card::before {
+  top: -12px;
+  height: 20px;
+}
+
+[data-season="christmas"] .nav-container {
+  --snow-inset: -6px;
+}
+
+/* 弹窗上沿的积雪和冬青。弹窗会裁掉溢出的内容，边框图可以画到外面。 */
+:root[data-season="christmas"]
+  :is(.modal-container, .settings-modal-container, .parts-sheet) {
+  border-style: solid;
+  border-color: transparent;
+  border-image: url("./art/dialog-top.svg") 46 48 0 / 46px 48px 0 / 30px 6px 0
+    round;
+}
+
+/* 边框图会取代原来的边线，用阴影补回 */
+:root[data-season="christmas"]
+  :is(.modal-container, .settings-modal-container) {
+  box-shadow:
+    0 0 0 1px var(--border-base),
+    0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+/* 抽屉贴着屏幕两侧，顶部要留出拖动条 */
+:root[data-season="christmas"] .parts-sheet {
+  border-image-outset: 36px 0 0;
+}
+
+/* 添加按钮变成挂球 */
+[data-season="christmas"] .add-button-slot::before {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  z-index: -1;
+  width: 22px;
+  height: 19px;
+  background: url("./art/ball-cap.svg") center / contain no-repeat;
+  content: "";
+  translate: -50%;
+  pointer-events: none;
+}
+
+[data-season="christmas"] .add-button-slot > .action-btn-main::after {
+  position: absolute;
+  inset: 5px;
+  border: 3px solid transparent;
+  border-top-color: rgb(255 255 255 / 0.6);
+  border-radius: 50%;
+  content: "";
+  rotate: -42deg;
+  pointer-events: none;
+}
+
+/* 待唱为空时的圣诞树 */
+[data-season="christmas"] .queue-list-container .empty-state::before {
+  display: block;
+  width: 88px;
+  height: 104px;
+  margin: -32px auto 12px;
+  background: url("./art/tree.svg") center / contain no-repeat;
+  content: "";
+}
+
+/* 拐杖糖条纹 */
+[data-season="christmas"] {
+  --candy-stripes: repeating-linear-gradient(
+    -55deg,
+    var(--brand-color) 0 6px,
+    light-dark(#ff94b7, #b8285a) 6px 12px
+  );
+}
+
+[data-season="christmas"] .brand-logo-line {
+  background: var(--candy-stripes);
+}
+
+[data-season="christmas"]
+  .remote-range:not(:disabled)::-webkit-slider-runnable-track {
+  background:
+    linear-gradient(
+      to right,
+      transparent var(--range-fill),
+      var(--range-track-solid) var(--range-fill)
+    ),
+    var(--candy-stripes);
+}
+
+[data-season="christmas"] .remote-range:not(:disabled)::-moz-range-progress {
+  background: var(--candy-stripes);
+}
+
+[data-season="christmas"] .remote-range {
+  /* 盖住条纹需要不透明的轨道色 */
+  --range-track-solid: light-dark(#ffd6e4, #373737);
+}

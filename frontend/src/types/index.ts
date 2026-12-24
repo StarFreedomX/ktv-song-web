@@ -9,6 +9,7 @@ export interface RoomSettings {
   wsMode: boolean;
   bilibiliInstrumentalWarning: boolean;
   theme: "system" | "light" | "dark";
+  seasonalTheme: boolean;
 }
 
 export type CreateRoomResponse =
