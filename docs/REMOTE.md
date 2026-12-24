@@ -324,4 +324,20 @@ POST /api/remote/command?roomId=…
 
 ## 10. 范围
 
-协议不包含：弹幕、投屏设备发现与切换、队列操作（上一首/下一首使用房间既有接口 `/api/prevSong`、`/api/nextSong`）。
+协议不包含：弹幕、投屏设备发现与切换、队列操作（上一首/下一首使用房间既有接口 `/api/prevSong`、`/api/nextSong`）、分 P 切换。
+
+分 P 切换由控制端修改当前歌曲的链接完成，执行端按歌单同步换源，与执行端版本无关：
+
+1. `GET /api/bilibiliParts?bvid=BV…` 查询分 P，`page` 从 1 开始：
+
+   ```json
+   { "success": true, "parts": [{ "page": 1, "part": "第一首" }] }
+   ```
+
+2. `POST /api/editSong?roomId=…` 修改链接，链接中的 `page` 从 0 开始：
+
+   ```json
+   { "songId": "…", "patch": { "url": "bilibili://video/BV…?page=0" } }
+   ```
+
+当前歌曲不是 B 站视频或只有一个分 P 时，控制端不显示分 P 选择。

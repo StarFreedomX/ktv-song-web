@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch, type PropType } from "vue";
+import type { BilibiliVideoPart } from "@/types/bilibili";
 import type {
   RemoteAppOption,
   RemoteCapabilities,
@@ -13,10 +14,13 @@ import RemoteAppSelect from "@/components/remote/RemoteAppSelect.vue";
 import RemotePlayback from "@/components/remote/RemotePlayback.vue";
 import RemoteVolume from "@/components/remote/RemoteVolume.vue";
 import RemoteDisplaySettings from "@/components/remote/RemoteDisplaySettings.vue";
+import RemoteSelect from "@/components/remote/RemoteSelect.vue";
 import "@/styles/remote-control.css";
 
 const props = defineProps({
   song: { type: Object as PropType<RemoteSong | null>, default: null },
+  parts: { type: Array as PropType<BilibiliVideoPart[]>, default: () => [] },
+  partPage: { type: Number, default: 1 },
   roomId: { type: String, default: "" },
   apps: { type: Array as PropType<RemoteAppOption[]>, default: () => [] },
   appsError: { type: String, default: "" },
@@ -29,6 +33,7 @@ const emit = defineEmits<{
   "refresh-apps": [];
   previous: [];
   next: [];
+  "select-part": [page: number];
   command: [message: RemoteCommand];
 }>();
 
@@ -316,7 +321,18 @@ function setQuality(value: string) {
         :quality-groups="qualityGroups"
         :disabled="controlsDisabled || capabilities.quality === false"
         @quality-change="setQuality"
-      />
+      >
+        <RemoteSelect
+          v-if="parts.length > 1"
+          label="分 P"
+          :value="partPage"
+          @change="$emit('select-part', Number($event))"
+        >
+          <option v-for="part in parts" :key="part.page" :value="part.page">
+            P{{ part.page }} {{ part.part }}
+          </option>
+        </RemoteSelect>
+      </RemoteDisplaySettings>
       <slot name="controls" :app-id="selectedAppId" :playback="playback" />
     </div>
   </section>

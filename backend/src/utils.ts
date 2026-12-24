@@ -1265,6 +1265,7 @@ export {
   filterCachedBilibiliSearchVideos,
   filterBilibiliSearchVideosByRelevance,
   getBilibiliInstrumentalWarning,
+  getBilibiliVideoParts,
   isBilibiliUrl,
   mergeBilibiliSearchVideos,
   normalizeBilibiliSearchVideo,

@@ -3,6 +3,10 @@ export interface BilibiliVideoPart {
   part: string;
 }
 
+export type BilibiliPartsResponse =
+  | { success: true; parts: BilibiliVideoPart[] }
+  | { success: false; msg?: string };
+
 export interface BilibiliSearchVideo {
   bvid: string;
   title: string;

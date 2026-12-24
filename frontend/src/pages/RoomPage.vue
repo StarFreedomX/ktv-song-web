@@ -13,6 +13,7 @@ import Toast from "@/components/Toast.vue";
 import SongLibraryPage from "@/features/library/SongLibraryPage.vue";
 import RemoteControlPage from "@/components/RemoteControlPage.vue";
 import { useRoomRemote } from "@/features/remote/useRoomRemote";
+import { useSongParts } from "@/features/bilibili/useSongParts";
 import FavoritesModal from "@/features/favorites/FavoritesModal.vue";
 import { useFavorites } from "@/features/favorites/useFavorites";
 import { parseBilibiliShortLink } from "@/features/bilibili/bilibiliLinks";
@@ -52,6 +53,9 @@ const showNicknameModal = ref(false);
 const showShuffleConfirm = ref(false);
 const showSettings = ref(false);
 const showExport = ref(false);
+const remoteActive = computed(
+  () => activePage.value === "remote" && !roomNotFound.value,
+);
 const {
   apps: remoteApps,
   error: remoteAppsError,
@@ -62,7 +66,7 @@ const {
   sendCommand: sendRemoteCommand,
 } = useRoomRemote({
   roomId,
-  enabled: computed(() => activePage.value === "remote" && !roomNotFound.value),
+  enabled: remoteActive,
   polling: computed(() => !settings.value.wsMode),
   sendViaSocket: (message) => connection.send(message),
 });
@@ -162,6 +166,15 @@ const {
   prevSong,
 } = playlist;
 const { editingSong, startEdit, saveEdit } = useRoomSongEdit(playlist);
+const {
+  parts: songParts,
+  page: songPartPage,
+  selectPart: selectSongPart,
+} = useSongParts({
+  song: singing,
+  enabled: remoteActive,
+  editSong: playlist.editCurrentSong,
+});
 
 const {
   pendingJumpUrl,
@@ -323,6 +336,8 @@ const markRoomNotFound = session.bindSync({
       v-show="activePage === 'remote'"
       v-model:app-id="remoteAppId"
       :song="singing"
+      :parts="songParts"
+      :part-page="songPartPage"
       :apps="remoteApps"
       :room-id="(roomId || '') as string"
       :playback="remotePlayback"
@@ -330,6 +345,7 @@ const markRoomNotFound = session.bindSync({
       @previous="prevSong"
       @next="nextSong"
       @refresh-apps="refreshRemoteApps"
+      @select-part="selectSongPart"
       @command="sendRemoteCommand"
     />
 

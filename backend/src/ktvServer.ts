@@ -13,6 +13,7 @@ import {
   fetchBilibiliVideoParts,
   filterBilibiliSearchVideosByRelevance,
   filterCachedBilibiliSearchVideos,
+  getBilibiliVideoParts,
   getHash,
   isBilibiliUrl,
   mergeBilibiliSearchVideos,
@@ -1324,6 +1325,30 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
       return;
     }
     koaCtx.body = { success: true };
+  });
+
+  router.get("/api/bilibiliParts", async (koaCtx) => {
+    const { bvid: bvids } = koaCtx.query;
+    const bvid = Array.isArray(bvids) ? bvids.at(0) : bvids;
+    if (!bvid || !BVID_REGEX.test(bvid)) {
+      koaCtx.status = 400;
+      koaCtx.body = { success: false, msg: "BV 号无效" };
+      return;
+    }
+    const parts = await getBilibiliVideoParts(bvid).catch((error) => {
+      ktvLogger.warn(
+        "Bilibili pagelist failed",
+        bvid,
+        error instanceof Error ? error.message : error,
+      );
+      return [];
+    });
+    if (!parts.length) {
+      koaCtx.status = 502;
+      koaCtx.body = { success: false, msg: "获取分 P 列表失败" };
+      return;
+    }
+    koaCtx.body = { success: true, parts };
   });
 
   router.get("/api/bilibiliImage", async (koaCtx) => {

@@ -376,16 +376,16 @@
   color: var(--text-sub);
   flex-shrink: 0;
 }
-.remote-setting-row--quality {
+.remote-setting-row--select {
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
 }
-.remote-quality-select {
+.remote-select {
   position: relative;
   width: 100%;
 }
-.remote-quality-select select {
+.remote-select select {
   width: 100%;
   padding: 12px 36px 12px 12px;
   border: 1px solid var(--brand-border);
@@ -394,11 +394,11 @@
   font-size: 13px;
   font-weight: 700;
 }
-.remote-quality-select select:disabled {
+.remote-select select:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.remote-quality-select .remote-select-chevron {
+.remote-select .remote-select-chevron {
   position: absolute;
   right: 8px;
   top: 50%;
