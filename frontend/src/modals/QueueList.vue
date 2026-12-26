@@ -14,6 +14,7 @@
       <template #item="{ element }: { element: QueueItem }">
         <div
           :key="element.id"
+          :data-song-id="element.id"
           @click="$emit('go-to', element)"
           :is-deleting="element.isDeleting ? 'true' : 'false'"
           :class="[

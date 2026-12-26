@@ -314,10 +314,12 @@ export function useRoomPlaylist({
     nickname: string,
     {
       beforeSubmit,
+      onAdded,
       notify = true,
       insertMode,
     }: {
       beforeSubmit?: () => void;
+      onAdded?: (songId: Song["id"]) => void;
       notify?: boolean;
       insertMode?: InsertMode;
     } = {},
@@ -353,6 +355,7 @@ export function useRoomPlaylist({
         if (notify && !syncDisposed) showToast(data?.msg || "添加失败，请重试");
         return false;
       }
+      onAdded?.(attempt.song.id);
       if (notify && !syncDisposed) showToast("添加成功", "success");
       return true;
     } catch (e) {

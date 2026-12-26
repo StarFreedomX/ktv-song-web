@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, provide } from "vue";
+import { ref, computed, provide, watch } from "vue";
 import ShuffleConfirmModal from "@/modals/ShuffleConfirmModal.vue";
 import SettingsModal from "@/modals/SettingsModal.vue";
 import JumpConfirmModal from "@/features/room/JumpConfirmModal.vue";
@@ -29,7 +29,7 @@ import { useRoomSongEdit } from "@/features/room/useRoomSongEdit";
 import { useRoomSongJump } from "@/features/room/useRoomSongJump";
 
 import type { RoomPage, RoomSyncStatus, ToastType } from "@/types";
-import type { QueueDragChange, QueueItem, SongDraft } from "@/types/song";
+import type { QueueDragChange, QueueItem, Song, SongDraft } from "@/types/song";
 
 const session = useRoomSession((message) => showToast(message));
 const {
@@ -139,7 +139,10 @@ const {
   reset: resetSongEntry,
   submit: submitSongEntry,
 } = useManualSongEntry({
-  enqueue: (draft) => enqueueSong(draft),
+  enqueue: (draft) =>
+    enqueueSong(draft, (songId) => {
+      addedSongId.value = songId;
+    }),
   addFavorite: addFavoriteFromDraft,
   showToast,
 });
@@ -188,9 +191,27 @@ const {
   openLink: openSongLink,
 } = useRoomSongJump(singing, settings);
 
-const enqueueSong = (draft: SongDraft) =>
+// 用加歌按钮加的歌出现在待唱列表后，滚到那一首；列表没显示时不会滚
+const addedSongId = ref<Song["id"] | null>(null);
+watch(
+  () => queueList.value.find((song) => song.id === addedSongId.value)?.id,
+  (songId) => {
+    if (!songId) return;
+    addedSongId.value = null;
+    document
+      .querySelector(`[data-song-id="${songId}"]`)
+      ?.scrollIntoView({ block: "center", behavior: "smooth" });
+  },
+  { flush: "post" },
+);
+
+const enqueueSong = (
+  draft: SongDraft,
+  onAdded?: (songId: Song["id"]) => void,
+) =>
   playlist.enqueueSong(draft, settings.value.nickname, {
     beforeSubmit: resetSongEntry,
+    onAdded,
     insertMode: settings.value.insertMode,
   });
 
