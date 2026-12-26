@@ -122,6 +122,7 @@ defineEmits<{
   /* === 变量映射 === */
   --card-bg: var(--surface-card);
   --card-border: var(--border-base);
+  --card-pulse-bg: var(--brand-surface);
   --card-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 
   --text-title: var(--text-main);
@@ -142,6 +143,13 @@ defineEmits<{
   background-color: var(--card-bg);
   border-color: var(--card-border);
   box-shadow: var(--card-shadow);
+}
+
+/* 自己点的歌 */
+.song-card:has(.song-owner-own) {
+  --card-bg: var(--brand-surface);
+  --card-border: var(--brand-border);
+  --card-pulse-bg: var(--brand-tint);
 }
 
 .song-card:hover {
@@ -213,14 +221,14 @@ defineEmits<{
 
 @keyframes pulse-brand {
   0% {
-    border-color: var(--border-base);
+    border-color: var(--card-border);
   }
   50% {
     border-color: var(--brand-color);
     box-shadow: 0 0 10px rgba(var(--brand-color-rgb), 0.2);
   }
   100% {
-    border-color: var(--border-base);
+    border-color: var(--card-border);
   }
 }
 
@@ -237,8 +245,8 @@ defineEmits<{
     background-color: var(--warning-bg);
   }
   100% {
-    border-color: var(--border-base);
-    background-color: var(--surface-card);
+    border-color: var(--card-border);
+    background-color: var(--card-bg);
   }
 }
 
@@ -249,15 +257,15 @@ defineEmits<{
 
 @keyframes pulseAffected {
   0% {
-    background-color: var(--surface-card);
+    background-color: var(--card-bg);
   }
   50% {
-    background-color: var(--brand-surface);
+    background-color: var(--card-pulse-bg);
     border-color: var(--brand-border);
   }
   100% {
-    background-color: var(--surface-card);
-    border-color: var(--border-base);
+    background-color: var(--card-bg);
+    border-color: var(--card-border);
   }
 }
 </style>

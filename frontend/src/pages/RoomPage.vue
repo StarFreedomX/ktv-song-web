@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, provide } from "vue";
 import ShuffleConfirmModal from "@/modals/ShuffleConfirmModal.vue";
 import SettingsModal from "@/modals/SettingsModal.vue";
 import JumpConfirmModal from "@/features/room/JumpConfirmModal.vue";
@@ -24,7 +24,7 @@ import RoomUnavailableModal from "@/features/room/RoomUnavailableModal.vue";
 import { useRoomPlaylist } from "@/features/room/useRoomPlaylist";
 import { useRoomConnection } from "@/features/room/useRoomConnection";
 import { useRoomSession } from "@/features/room/useRoomSession";
-import { useRoomSettings } from "@/features/room/useRoomSettings";
+import { nicknameKey, useRoomSettings } from "@/features/room/useRoomSettings";
 import { useRoomSongEdit } from "@/features/room/useRoomSongEdit";
 import { useRoomSongJump } from "@/features/room/useRoomSongJump";
 
@@ -44,6 +44,10 @@ const {
 } = session;
 
 const settings = useRoomSettings();
+provide(
+  nicknameKey,
+  computed(() => settings.value.nickname),
+);
 
 // 控制页面元素的变量
 const activePage = ref<RoomPage>("control");

@@ -98,6 +98,12 @@ const processedHistory = computed(() => {
   border-color: var(--card-border);
 }
 
+/* 自己点的歌 */
+.song-card:has(.song-owner-own) {
+  --card-bg: var(--brand-surface);
+  --card-border: var(--brand-border);
+}
+
 .song-card:hover {
   @apply opacity-100;
   border-color: var(--brand-border);

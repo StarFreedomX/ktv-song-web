@@ -1,9 +1,12 @@
-import { ref, watch } from "vue";
+import { ref, watch, type InjectionKey, type Ref } from "vue";
 import type { RoomSettings } from "@/types";
 import { applyTheme } from "@/theme";
 import { applySeasonalTheme } from "@/features/seasonal/seasonalTheme";
 
 const SETTINGS_KEY = "ktv_config";
+
+/** 当前用户的昵称，用来认出自己点的歌。 */
+export const nicknameKey: InjectionKey<Ref<string>> = Symbol("nickname");
 
 export function readStoredSettings(): Partial<RoomSettings> {
   try {

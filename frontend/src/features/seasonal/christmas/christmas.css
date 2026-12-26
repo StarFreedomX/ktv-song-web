@@ -89,7 +89,7 @@
   position: relative;
   box-shadow: 0 3px 0 light-dark(#f7dce869, #1c1934);
 }
-[data-season="christmas"] .song-card .user-tag {
+[data-season="christmas"] .song-card .user-tag:not(.song-owner-own) {
   color: light-dark(#51537b, #c9cce6);
 }
 
