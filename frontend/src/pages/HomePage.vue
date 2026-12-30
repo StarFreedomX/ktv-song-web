@@ -3,17 +3,19 @@
     <component
       :is="seasonalDecorations.home"
       v-if="seasonalDecorations?.home"
+      :room-code="roomInput"
     />
     <div class="page-surface home-card animate-pop w-full max-w-sm p-8">
       <header class="text-center mb-8">
         <BrandLogo as="h1" />
       </header>
 
-      <div class="space-y-4">
+      <div class="home-controls space-y-4">
         <TextField
           v-model.trim="roomInput"
           maxlength="10"
           class="room-code-input"
+          aria-label="房间号"
           placeholder="88888"
           autofocus
           @keyup.enter="createRoom"
@@ -47,7 +49,7 @@
         </div>
       </div>
 
-      <div class="mt-8 flex flex-col items-center gap-4">
+      <div class="home-links mt-8 flex flex-col items-center gap-4">
         <div class="flex flex-wrap justify-center gap-x-6 gap-y-2">
           <RouterLink to="/history" class="page-link"
             >历史房间记录 →</RouterLink

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="42" viewBox="0 0 60 42" shape-rendering="crispEdges">
+  <g id="guitar">
+    <path fill="#241933" d="M4 23h2v1h2v1h2v-1h2v-1h2v4h2v2h2v2h-2v1h-3v2h-1v3h-2v-1H9v-2H8v-1H6v1H2v-2h1v-1h1v-2h1v-2H4z"/>
+    <path fill="#a81839" d="M5 24h1v1h2v1h3v-1h1v-1h1v4h2v1h2v1h-2v1h-3v3h-1v2h-1v-2H9v-2H6v1H3v-1h1v-1h1v-2h1v-2H5z"/>
+    <path fill="#ff355a" d="M5 24h1v1h2v1h3v-1h1v-1h1v5h2v1h-4v4h-1v-2H9v-1H6v1H4v-1h1v-2h1v-2H5z"/>
+    <path fill="#ff96a2" d="M5 24h1v1h-1zM6 25h2v1H6zM5 30h1v1H5zM12 24h1v2h-1z"/>
+    <path fill="#fff4ce" d="M8 27h3v-1h1v4h-2v2H9v-2H7v-2h1z"/>
+    <path fill="#241933" d="M10 28h2v-1h2v-1h2v-1h2v-1h2v-1h2v-1h2v-2h1v-1h3v-1h2v5h-2v1h-3v1h-2v1h-2v1h-2v1h-2v1h-2v1h-2v1h-2v-1h-1z"/>
+    <path fill="#947aa9" d="M11 28h2v-1h2v-1h2v-1h2v-1h2v-1h2v-1h2v1h-1v1h-2v1h-2v1h-2v1h-2v1h-2v1h-3z"/>
+    <path fill="#ff355a" d="M25 20h3v-1h1v3h-2v1h-2z"/>
+    <path fill="#ffd550" d="M26 20h1v1h-1zM28 19h1v1h-1zM7 31h1v1H7zM10 32h1v1h-1z"/>
+    <path fill="#ffebd5" d="M20 25h1v-1h2v2h-1v1h-2z"/>
+    <path fill="#ffc0a0" d="M20 26h2v1h-2zM22 25h1v1h-1z"/>
+  </g>
+  <use href="#guitar" x="30"/>
+  <path fill="#322034" d="M6 27h1v1h3v1h1v2H7v-1H6zM36 26h4v1h2v2h-5v-1h-1z"/>
+  <path fill="#ffebd5" d="M7 26h2v2h1v2H7zM37 26h3v1h1v1h-4z"/>
+  <path fill="#ffc0a0" d="M7 29h3v1H7zM39 27h2v1h-2z"/>
+</svg>

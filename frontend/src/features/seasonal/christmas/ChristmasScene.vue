@@ -3,6 +3,8 @@ import TramCar from "./TramCar.vue";
 import cat from "./art/cat.svg";
 import rabbit from "./art/rabbit.svg";
 import penguin from "./art/penguin.svg";
+
+defineProps<{ roomCode: string }>();
 </script>
 
 <template>

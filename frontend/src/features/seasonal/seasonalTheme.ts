@@ -3,7 +3,7 @@ import { syncThemeColor } from "@/theme";
 import type { Song } from "@/types/song";
 
 interface SeasonalDecorations {
-  home?: Component;
+  home?: Component<{ roomCode: string }>;
   nowPlaying?: Component<{
     song: Song | null;
     queue: Song[];
@@ -28,6 +28,14 @@ const themes: SeasonalTheme[] = [
     inSeason: (now) =>
       now.getMonth() === 11 && now.getDate() >= 20 && now.getDate() <= 27,
     load: () => import("./christmas"),
+  },
+  {
+    id: "new-year",
+    // 12 月 28 日至次年 1 月 7 日
+    inSeason: (now) =>
+      (now.getMonth() === 11 && now.getDate() >= 28) ||
+      (now.getMonth() === 0 && now.getDate() <= 7),
+    load: () => import("./new-year"),
   },
 ];
 

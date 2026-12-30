@@ -1,0 +1,329 @@
+@font-face {
+  font-family: "Karalive Pixel";
+  src: url("./art/Stage.woff") format("woff");
+  font-display: swap;
+}
+/* 房间号允许中英文，输入框只替换数字，避免同一单词混入字标字体。 */
+@font-face {
+  font-family: "Karalive Digits";
+  src: url("./art/Stage.woff") format("woff");
+  unicode-range: U+0030-0039;
+  font-display: swap;
+}
+:root[data-season="new-year"]:not(:has(.year-report)) {
+  --pixel-ink: #271d4b;
+  --pixel-screen:
+    repeating-linear-gradient(#32295766 0 2px, transparent 2px 4px), #171733;
+  --brand-color: #ff4c92;
+  --brand-color-rgb: 255, 76, 146;
+  --brand-solid: light-dark(#da2d70, #cc366e);
+  --brand-solid-depth: #912456;
+  --brand-text: light-dark(#bd235f, #ff97c5);
+  --brand-tint: light-dark(#ffdaec, #633761);
+  --brand-border: light-dark(#ef9cc9, #854c88);
+  --brand-surface: light-dark(#fff0f7, #45294d);
+  --bg-page: light-dark(#f1edff, #161537);
+  --surface-sunken: light-dark(#f6f4ff, #12112d);
+  --surface-card: light-dark(#fff, #272449);
+  --surface-elevated: light-dark(#fffbff, #201d40);
+  --surface-card-subtle: light-dark(#f7f5ff, #2a264b);
+  --surface-card-muted: light-dark(#ffffffbf, #232046cb);
+  --surface-group: light-dark(#f1eefe, #2b284b);
+  --surface-float: light-dark(#fffbff, #211e42);
+  --surface-chip: light-dark(#ece9fe, #413760);
+  --surface-thumb: light-dark(#fff, #564b7f);
+  --text-heading: light-dark(#261d45, #fff4fe);
+  --text-main: light-dark(#322755, #fff5fa);
+  --text-secondary: light-dark(#493e70, #dbd9ff);
+  --text-sub: light-dark(#5e527a, #c4bee6);
+  --text-muted: light-dark(#70668b, #a39cc9);
+  --border-subtle: light-dark(#f1edff, #393460);
+  --border-base: light-dark(#d2c9f1, #494274);
+  --border-strong: light-dark(#9d8fcf, #675a94);
+
+  & body {
+    background-image: linear-gradient(
+      light-dark(#c1c8fc, #352357),
+      transparent 300px
+    );
+    background-attachment: fixed;
+  }
+  & body::before {
+    background: url("./art/stars.svg") top center / 600px 360px;
+    image-rendering: pixelated;
+    opacity: 0.24;
+    mask: linear-gradient(black, transparent 60%);
+  }
+  & body:has(.home-page) {
+    padding: 0;
+    background-color: #181431;
+  }
+}
+
+[data-season="new-year"] .home-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 384px);
+  grid-template-rows: repeat(5, auto);
+  align-content: center;
+  min-height: 100dvh;
+  padding: 76px 24px 104px;
+}
+
+[data-season="new-year"] .home-card {
+  display: contents;
+  animation: none;
+}
+
+[data-season="new-year"] .home-card header {
+  position: relative;
+  grid-row: 2;
+  margin: 16px 0 22px;
+  line-height: 1;
+}
+[data-season="new-year"] .home-card header :is(img, .brand-logo-line) {
+  display: none;
+}
+[data-season="new-year"] :is(.brand-logo-name, .brand-title) {
+  font:
+    normal clamp(46px, 13.4vw, 60px)/1 "Karalive Pixel",
+    sans-serif;
+  color: #fffcf1;
+  text-shadow:
+    0 5px #fd71aa,
+    0 9px #3c205e;
+  -webkit-text-stroke: 5px #322052;
+  paint-order: stroke fill;
+}
+[data-season="new-year"] .brand-title {
+  font-size: clamp(21px, 6.7vw, 29px);
+  -webkit-text-stroke-width: 3px;
+  text-shadow:
+    0 2px #fd71aa,
+    0 4px #3c205e;
+}
+
+[data-season="new-year"] .home-controls {
+  position: relative;
+  grid-row: 4;
+  background: light-dark(#d9daff, #584988);
+  padding: 22px;
+  box-shadow:
+    4px 0 var(--pixel-ink),
+    -4px 0 var(--pixel-ink),
+    0 5px #6960a3,
+    0 9px var(--pixel-ink),
+    inset 4px 4px light-dark(white, #8e88ce),
+    inset -4px -4px light-dark(#ae9ce7, #41306d);
+}
+[data-season="new-year"] .room-code-input {
+  border-radius: 0;
+  font:
+    normal clamp(28px, 7.8vw, 34px)/1.2 "Karalive Digits",
+    monospace;
+  letter-spacing: 0.08em;
+  padding: 18px 6px;
+  color: #9efff7;
+  caret-color: #fff399;
+  text-shadow: 0 0 12px #71ffc750;
+  background: var(--pixel-screen);
+  border: 4px solid #2e2453;
+  box-shadow:
+    0 3px #ab9ed6,
+    inset 0 4px #0c0d28;
+}
+[data-season="new-year"] .room-code-input:focus {
+  border-color: #625597;
+  box-shadow:
+    0 0 0 3px #66e1ff,
+    inset 0 4px #0c0d28;
+}
+[data-season="new-year"] .room-code-input::placeholder {
+  color: #ffec90;
+  text-shadow: 0 0 12px #ffc16666;
+}
+
+[data-season="new-year"] .home-controls .game-btn {
+  --depth: #b52c6b;
+  --shine: #ffadc5;
+  color: white;
+  text-shadow: 0 2px var(--depth);
+  background: #d92972;
+  border: 0;
+  border-radius: 0;
+  margin: 4px 4px 8px;
+  box-shadow:
+    inset 0 4px var(--shine),
+    0 4px var(--depth),
+    -4px 0 var(--pixel-ink),
+    4px 0 var(--pixel-ink),
+    0 -4px var(--pixel-ink),
+    0 8px var(--pixel-ink);
+}
+[data-season="new-year"] .home-controls .btn-secondary {
+  background: #4c60cf;
+  --depth: #383485;
+  --shine: #8fafff;
+}
+[data-season="new-year"] .home-controls .game-btn:hover {
+  filter: brightness(1.08);
+}
+[data-season="new-year"] .home-controls .game-btn:active {
+  transform: translateY(3px);
+}
+
+[data-season="new-year"] .home-links {
+  position: relative;
+  grid-row: 5;
+  display: grid;
+  grid-template-columns: auto auto;
+  margin: 9px 10px 0;
+  padding: 14px 0;
+  gap: 10px 14px;
+  color: #d3cefe;
+  justify-content: center;
+  background: var(--pixel-ink);
+  box-shadow:
+    0 4px #181535,
+    inset 0 4px #44396d;
+}
+[data-season="new-year"] .home-links :is(a, p) {
+  color: inherit;
+}
+[data-season="new-year"] .home-links a:hover {
+  color: #ffed80;
+}
+[data-season="new-year"] .home-links > div:first-child {
+  grid-column: 1 / -1;
+  gap: 16px;
+  color: #fff3b3;
+}
+
+@media (max-width: 365px) {
+  [data-season="new-year"] .home-links {
+    gap: 8px;
+    margin-inline: 4px;
+  }
+  [data-season="new-year"] .home-links .page-link {
+    font-size: 12px;
+  }
+  [data-season="new-year"] .home-links p {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+  }
+}
+@media (max-height: 720px) {
+  [data-season="new-year"] .home-page {
+    padding-block: 48px 62px;
+  }
+  [data-season="new-year"] .home-controls {
+    padding: 16px;
+  }
+  [data-season="new-year"] .home-card header {
+    margin: 6px 0 12px;
+  }
+  [data-season="new-year"] .room-code-input {
+    padding-block: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-season="new-year"] .status-indicator-text .animate-ping {
+    animation: none;
+  }
+}
+
+[data-season="new-year"] .room-page {
+  &
+    :is(
+      .btn-icon,
+      .tab-container,
+      .tab-slider,
+      .song-card,
+      .actions-island,
+      .nav-btn
+    ) {
+    border-radius: 4px;
+  }
+  & :is(.btn-icon, .tab-container, .song-card) {
+    box-shadow: 0 2px var(--border-base);
+  }
+  & .btn-icon {
+    border-width: 2px;
+    padding: 7px;
+  }
+  & .tab-container {
+    background: var(--surface-chip);
+    border-color: var(--border-base);
+  }
+  & .now-playing-card {
+    position: relative;
+    border-radius: 0;
+    --text-main: #fff3a4;
+    --text-sub: #dadbff;
+    --text-muted: #cbccfa;
+    border: 3px solid #6156a2;
+    background: var(--pixel-screen);
+    box-shadow:
+      3px 0 var(--pixel-ink),
+      -3px 0 var(--pixel-ink),
+      0 -3px var(--pixel-ink),
+      0 3px var(--pixel-ink);
+  }
+  & .now-playing-card:hover .now-playing-title {
+    color: #8effed;
+  }
+  & .add-button-slot .action-btn-main {
+    border-radius: 6px;
+    border-color: var(--pixel-ink);
+    background: #ee387a;
+    box-shadow:
+      inset 0 4px #ff94b6,
+      inset 0 -5px #b92564,
+      0 3px var(--pixel-ink);
+  }
+  & .actions-island {
+    border: 2px solid var(--border-strong);
+    box-shadow:
+      0 4px var(--border-strong),
+      0 10px 22px -8px #1c114670;
+  }
+  & :is(.user-tag, .user-badge) {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & :is(.user-tag, .user-badge) img {
+    display: inline-block;
+    width: 20px;
+    height: 14px;
+    object-fit: cover;
+    object-position: center 10%;
+    vertical-align: middle;
+    margin-right: 2px;
+    image-rendering: pixelated;
+  }
+  & .queue-list-container .empty-state {
+    padding-top: clamp(12px, 20vh - 120px, 80px);
+    font-size: 14px;
+  }
+  & .queue-list-container .empty-state::before {
+    content: "";
+    display: block;
+    margin: 0 auto 12px;
+    width: clamp(40px, 19vh - 72px, 88px);
+    aspect-ratio: 30/42;
+    background:
+      url("./art/mic.svg") center / contain no-repeat,
+      url("../christmas/art/haruka.svg") center / contain no-repeat;
+    image-rendering: pixelated;
+  }
+}
+@media (max-height: 620px) {
+  [data-season="new-year"]
+    .room-page
+    .queue-list-container
+    .empty-state::before {
+    display: none;
+  }
+}
