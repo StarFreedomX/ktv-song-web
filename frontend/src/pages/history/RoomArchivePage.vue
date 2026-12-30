@@ -2,7 +2,13 @@
 import HistoryPageLayout from "@/pages/history/HistoryPageLayout.vue";
 import { computed, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import type { RoomExistsResponse } from "@/types";
+import { RotateCcw } from "@lucide/vue";
+import type { CreateRoomResponse, RoomExistsResponse } from "@/types";
+import {
+  requestRoomExists,
+  requestRoomRestoration,
+} from "@/features/room/roomApi";
+import ConfirmModal from "@/modals/components/ConfirmModal.vue";
 import ComfirmButton from "@/modals/components/ComfirmButton.vue";
 import PlaylistExportModal from "@/features/playlist-export/PlaylistExportModal.vue";
 import {
@@ -18,6 +24,17 @@ const archive = ref<RoomArchive | null>(null);
 const loading = ref(false);
 const joining = ref(false);
 const showExport = ref(false);
+const showRestore = ref(false);
+const canRestore = computed(
+  () => archive.value?.active === false && !archive.value.occupied,
+);
+const roomStatus = computed(() => {
+  const room = archive.value;
+  if (!room) return "";
+  if (room.active === null) return "暂时无法确认房间状态，请稍后刷新";
+  if (room.active) return "房间仍在活跃中";
+  return room.occupied ? "同号房间已有歌曲，暂时无法恢复" : "房间已关闭";
+});
 const error = ref("");
 let requestId = 0;
 const initialLoading = computed(() => loading.value && !archive.value);
@@ -58,6 +75,8 @@ watch(
   () => {
     // 只有切换房间才清空旧数据；刷新保留已有节点和页面高度。
     showExport.value = false;
+    showRestore.value = false;
+    joining.value = false;
     archive.value = null;
     load();
   },
@@ -67,27 +86,45 @@ onUnmounted(() => {
   requestId++;
 });
 
-async function join() {
-  if (joining.value || !archive.value) return;
+async function enterRoom(action: "join" | "restore") {
+  showRestore.value = false;
+  const current = archive.value;
+  if (joining.value || loading.value || !current) return;
+  const id = requestId;
+  const { roomId, uuid } = current;
   joining.value = true;
   error.value = "";
   try {
-    const { roomId, uuid } = archive.value;
-    const res = await fetch(
-      `/api/roomExists?roomId=${encodeURIComponent(roomId)}&uuid=${encodeURIComponent(uuid)}`,
-    );
-    const data: RoomExistsResponse = await res.json();
-    if (!res.ok) throw new Error(data.msg || "服务暂不可用，请稍后重试");
-    if (!data.exists) {
-      archive.value.active = false;
-      throw new Error("该房间已关闭，仍可查看历史歌单");
+    let ready: boolean;
+    if (action === "restore") {
+      const res = await requestRoomRestoration(uuid);
+      const data: CreateRoomResponse | null = await res
+        .json()
+        .catch(() => null);
+      ready = res.ok && data?.success === true;
+      if (!ready && res.status !== 409)
+        throw new Error(data?.msg || "恢复房间失败，请稍后重试");
+    } else {
+      const res = await requestRoomExists(roomId, uuid);
+      const data: RoomExistsResponse = await res.json();
+      if (!res.ok) throw new Error(data.msg || "服务暂不可用，请稍后重试");
+      ready = data.exists === true;
     }
-    router.push({ name: "Room", query: { roomId } });
+    if (id !== requestId) return;
+    if (ready) {
+      await router.push({ name: "Room", query: { roomId } });
+    } else {
+      joining.value = false;
+      void load();
+    }
   } catch (err) {
-    error.value =
-      err instanceof Error ? err.message : "服务暂不可用，请稍后重试";
+    if (id === requestId)
+      error.value =
+        err instanceof Error && !(err instanceof TypeError)
+          ? err.message
+          : "服务暂不可用，请稍后重试";
   } finally {
-    joining.value = false;
+    if (id === requestId) joining.value = false;
   }
 }
 </script>
@@ -95,7 +132,7 @@ async function join() {
 <template>
   <HistoryPageLayout
     wide
-    :busy="loading"
+    :busy="loading || joining"
     back-to="/history"
     back-label="历史房间记录"
   >
@@ -134,18 +171,29 @@ async function join() {
     <p v-if="error" role="alert" class="mt-5 text-sm text-(--danger-text)">
       {{ error }}
     </p>
-    <div class="flex flex-wrap items-center gap-3 mt-5">
+    <div
+      class="flex flex-wrap items-center gap-3 mt-5 max-sm:text-sm max-[350px]:gap-2 max-[350px]:[&>button]:px-1"
+    >
       <ComfirmButton
-        class="px-4"
+        class="px-2 sm:px-4"
         v-if="archive?.active"
         type="primary"
         :disabled="joining || loading"
-        @click="join"
+        @click="enterRoom('join')"
         >{{ joining ? "正在进入…" : "进入活跃房间" }}</ComfirmButton
       >
       <ComfirmButton
-        class="px-4"
-        :type="archive?.active === false ? 'primary' : 'secondary'"
+        v-else-if="canRestore"
+        class="px-2 sm:px-4"
+        type="primary"
+        aria-haspopup="dialog"
+        :disabled="joining || loading"
+        @click="showRestore = true"
+        >{{ joining ? "正在恢复…" : "恢复房间" }}</ComfirmButton
+      >
+      <ComfirmButton
+        class="px-2 sm:px-4"
+        :type="archive?.occupied ? 'primary' : 'secondary'"
         aria-haspopup="dialog"
         :disabled="
           loading ||
@@ -156,7 +204,7 @@ async function join() {
         >导出歌单</ComfirmButton
       >
       <ComfirmButton
-        class="px-4"
+        class="px-2 sm:px-4"
         type="secondary"
         :aria-label="loading ? '正在刷新' : '刷新'"
         :disabled="loading || joining"
@@ -171,13 +219,13 @@ async function join() {
           ></span>
         </span>
       </ComfirmButton>
-      <span v-if="archive" class="text-sm text-(--text-secondary)">{{
-        archive.active === null
-          ? "暂时无法确认房间状态，请稍后刷新"
-          : archive.active
-            ? "房间仍在活跃中"
-            : "房间已关闭"
-      }}</span>
+      <span
+        v-if="roomStatus"
+        role="status"
+        class="text-sm text-(--text-secondary)"
+      >
+        {{ roomStatus }}
+      </span>
     </div>
     <div v-if="initialLoading" aria-hidden="true">
       <div class="mt-4 space-y-2">
@@ -196,6 +244,20 @@ async function join() {
       </div>
     </div>
     <template v-if="archive">
+      <ConfirmModal
+        :open="showRestore"
+        title="恢复房间？"
+        cancel-label="取消"
+        confirm-label="恢复并进入"
+        @close="showRestore = false"
+        @confirm="enterRoom('restore')"
+      >
+        <template #icon>
+          <RotateCcw :size="32" aria-hidden="true" />
+        </template>
+        将这份歌单恢复到房间
+        <strong class="break-all">{{ archive.roomId }}</strong>。
+      </ConfirmModal>
       <PlaylistExportModal
         v-model="showExport"
         :sung="archive.songLists.sung"

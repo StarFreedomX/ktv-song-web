@@ -612,6 +612,12 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     ctx.body = { success: true };
   });
 
+  // 同号房间切换存档后，旧歌单的操作日志不再适用。
+  const activateRoom = (roomId: string, lists: SongLists) => {
+    roomSongsCache[roomId] = lists;
+    roomOpCache[roomId] = [];
+  };
+
   // 创建房间：已存在则拒绝，防止两拨人用同一房间号串房
   router.post("/api/createRoom", async (koaCtx) => {
     const { roomId: roomIds } = koaCtx.query;
@@ -634,8 +640,7 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     }
     // 落一条空存档（尽力而为，失败不影响 live）
     archiveStore.upsert(uuid, roomId, emptySongLists);
-    roomSongsCache[roomId] = emptySongLists;
-    roomOpCache[roomId] = [];
+    activateRoom(roomId, emptySongLists);
     ktvLogger.info("Room created:", roomId);
     koaCtx.body = { success: true, roomId };
   });
@@ -656,8 +661,7 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     };
   });
 
-  // 存档只读接口：按 uuid 查看历史房间数据（存档维度，与 live 房间无关，不写任何缓存）
-  router.get("/api/roomArchive", async (koaCtx) => {
+  const readArchive = (koaCtx: Koa.ParameterizedContext) => {
     const { uuid: uuids } = koaCtx.query;
     const uuid = Array.isArray(uuids) ? uuids.at(0) : uuids;
     if (typeof uuid !== "string" || uuid.length === 0) {
@@ -671,10 +675,71 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
       koaCtx.body = { success: false, msg: "存档不存在" };
       return;
     }
+    return archive;
+  };
+
+  const restoreRoom = async (roomId: string, lists: SongLists) => {
+    const created = await storage.setIfAbsent(
+      DATABASE_NAME,
+      roomId,
+      lists,
+      CACHE_EXPIRE_TIME,
+    );
+    if (!created) {
+      const loaded = await ensureRoom(roomId);
+      // 和点歌一样，取最新内存歌单后同步判断并切换，中间不让出执行权。
+      const live = roomSongsCache[roomId] ?? loaded;
+      if (live?.uuid === lists.uuid) return true;
+      if (!live || !songListTools.isEmpty(live)) return false;
+    }
+    activateRoom(roomId, lists);
+    if (!created) {
+      try {
+        await storage.set(DATABASE_NAME, roomId, lists, CACHE_EXPIRE_TIME);
+      } catch (error) {
+        // 写入失败时，下次从 Redis 重新加载，保留已经发生的后续点歌。
+        if (roomSongsCache[roomId] === lists) {
+          delete roomSongsCache[roomId];
+          delete roomOpCache[roomId];
+        }
+        throw error;
+      }
+    }
+    notifyUpdate(roomId);
+    return true;
+  };
+
+  router.post("/api/restoreRoom", async (koaCtx) => {
+    const archive = readArchive(koaCtx);
+    if (!archive) return;
+    const { roomId, uuid, songLists } = archive;
+    const roomIdError = validateRoomId(roomId);
+    if (roomIdError) {
+      koaCtx.status = 400;
+      koaCtx.body = { success: false, msg: roomIdError };
+      return;
+    }
+
+    if (!(await restoreRoom(roomId, { ...songLists, uuid }))) {
+      koaCtx.status = 409;
+      koaCtx.body = {
+        success: false,
+        msg: "同号房间已有歌曲，暂时无法恢复",
+      };
+      return;
+    }
+    koaCtx.body = { success: true, roomId };
+  });
+
+  router.get("/api/roomArchive", async (koaCtx) => {
+    const archive = readArchive(koaCtx);
+    if (!archive) return;
+    let occupied = false;
     let active: boolean | null = null;
     try {
       const live = await storage.get<SongLists>(DATABASE_NAME, archive.roomId);
       active = live?.uuid === archive.uuid;
+      occupied = !!live && !active && !songListTools.isEmpty(live);
     } catch (error) {
       if (!(error instanceof StorageUnavailableError)) throw error;
       ktvLogger.warn("[RoomArchive]", "Redis unavailable; live status unknown");
@@ -687,6 +752,7 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
       createdAt: archive.createdAt,
       updatedAt: archive.updatedAt,
       active,
+      occupied,
     };
   });
 

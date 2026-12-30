@@ -15,6 +15,7 @@ export interface RoomArchive {
   createdAt: number;
   updatedAt: number;
   active: boolean | null;
+  occupied: boolean;
 }
 
 type RoomArchiveResponse = (RoomArchive | { success: false }) & {

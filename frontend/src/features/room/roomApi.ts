@@ -22,10 +22,16 @@ export function requestRoomCreation(roomId: string) {
   });
 }
 
-export function requestRoomExists(roomId: RoomId) {
-  return fetch(
-    `api/roomExists?roomId=${encodeURIComponent(String(roomId ?? ""))}`,
-  );
+export function requestRoomRestoration(uuid: string) {
+  return fetch(`/api/restoreRoom?uuid=${encodeURIComponent(uuid)}`, {
+    method: "POST",
+  });
+}
+
+export function requestRoomExists(roomId: RoomId, uuid?: string) {
+  const params = new URLSearchParams({ roomId: String(roomId ?? "") });
+  if (uuid) params.set("uuid", uuid);
+  return fetch(`/api/roomExists?${params}`);
 }
 
 export function requestSongList(

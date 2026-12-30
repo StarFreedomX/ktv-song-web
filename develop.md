@@ -162,6 +162,7 @@ node scripts/mock-remote-app.mjs http://localhost:5526 demo phone-abc "客厅手
 - **编辑歌曲**：修改待唱或正在唱的歌曲时，调用 `POST /api/editSong` 按 `songId` 提交 `title` 或 `url` 的改动，即使编辑期间切歌也能更新原歌曲。旧客户端使用的 `/api/editCurrentSong` 仍保持兼容。
 - **移动与删除**：`POST /api/songOperation` 只按 `song.id` 移动或删除待唱歌曲（`toIndex: -1` 为删除），歌曲内容以服务端为准，新客户端只传 `id`。为兼容旧客户端，请求带 `title` 或 `url` 时按顺带修改处理，ID 不在房间内、且不在请求所基于的待唱队列中时按插入新歌处理（基于旧歌单移动已删除的歌返回 `REJECT`）。要移动的歌已切走或已唱时返回 `REJECT`；要删除的歌已不在待唱队列时直接返回成功。
 - **历史歌单**：读取存档调用 `GET /api/roomArchive?uuid=...`。历史记录以 UUID 区分，判断能否回到当前活跃房间时必须校验 UUID，不能只比对可复用的房间号。
+- **恢复房间**：存档返回 `active: false` 且 `occupied: false` 时，可调用 `POST /api/restoreRoom?uuid=...`。服务端用原房间号恢复歌单，可替换正在唱、待唱和已唱均为空的同号房间。成功返回 `{ success: true, roomId }`。同一存档已恢复时直接返回成功。同号房间已有歌曲时返回 `409`，此时应重新读取存档。
 
 ### 队列变基与操作日志
 
