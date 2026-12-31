@@ -87,6 +87,7 @@ export type OpLog = QueueOpLog | SongEditLog;
 export interface BilibiliVideoPart {
   page: number;
   part: string;
+  vocal?: "on" | "off" | "unknown";
 }
 
 export interface BilibiliSearchVideo {
@@ -97,6 +98,7 @@ export interface BilibiliSearchVideo {
   author?: string;
   tags: string[];
   rawTags?: string[];
+  song?: { id: string; title: string; artists: string[] };
   instrumentalWarning?: boolean;
   parts: BilibiliVideoPart[];
 }

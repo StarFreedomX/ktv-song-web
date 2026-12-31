@@ -103,8 +103,18 @@ const picked = computed(() => {
   return keys;
 });
 
-const metadata = (item: BilibiliSearchVideo) =>
-  [item.author, ...item.tags].filter(Boolean).join(" · ");
+function metadata(item: BilibiliSearchVideo) {
+  const { song, title, author } = item;
+  if (!song) return [author, ...item.tags].filter(Boolean).join(" · ");
+  // 合集的总标题可能没有写出命中的歌名。
+  return [
+    title.includes(song.title) ? "" : song.title,
+    song.artists.join("、"),
+    author,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 const firstPage = (item: BilibiliSearchVideo) => item.parts[0]?.page ?? 1;
 
 function submitSearch(query: string) {

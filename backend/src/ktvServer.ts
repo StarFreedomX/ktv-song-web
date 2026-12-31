@@ -9,11 +9,13 @@ import bodyParser from "koa-bodyparser";
 import websockify from "koa-websocket";
 import { Storage, StorageUnavailableError } from "@/storage";
 import { ArchiveStore } from "@/archiveStore";
+import { startAtlasSync } from "@/atlasSync";
 import {
   fetchBilibiliVideoParts,
   filterBilibiliSearchVideosByRelevance,
   filterCachedBilibiliSearchVideos,
   getBilibiliVideoParts,
+  getCachedBilibiliCovers,
   getHash,
   isBilibiliUrl,
   mergeBilibiliSearchVideos,
@@ -60,6 +62,8 @@ import { getOpenTime } from "@/yearReport/report";
 import { YearReports } from "@/yearReport/yearReports";
 
 const MAX_SONGS_PER_BATCH = 20;
+const SEARCH_LIMIT = 20;
+const SEARCH_MIN_RESULTS = 8;
 
 const DURATION_MULTIPLIERS = {
   ms: 1,
@@ -148,6 +152,13 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     process.env.SEARCH_CATALOG_EXPIRE_TIME,
     DEFAULT_SEARCH_CATALOG_EXPIRE_TIME,
   );
+  const atlasUrl = process.env.ATLAS_BASE_URL?.trim();
+  const atlas = atlasUrl
+    ? startAtlasSync(
+        atlasUrl,
+        parseDurationMs(process.env.ATLAS_SYNC_INTERVAL, 15 * 60 * 1000),
+      )
+    : undefined;
   const IMAGE_CACHE_EXPIRE_TIME = parseDurationMs(
     process.env.IMAGE_CACHE_EXPIRE_TIME,
     DEFAULT_IMAGE_CACHE_EXPIRE_TIME,
@@ -242,10 +253,12 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
     }
   }, CACHE_OP_EXPIRE_TIME);
 
-  (app as any).closeAll = () => {
+  const close = () => {
     clearInterval(cacheCleanupTimer);
+    atlas?.close();
     remoteApps.close();
   };
+  (app as any).closeAll = close;
 
   // 存储房间 ID 与客户端集合的映射
   const roomClients = new Map<string, Set<IdentifiedWebSocket>>();
@@ -1259,62 +1272,54 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
         : { success: true, link: resolved.url };
   });
 
-  router.get("/api/bilibiliSearch", async (koaCtx) => {
-    const { keyword: keywords } = koaCtx.query;
-    const keyword = Array.isArray(keywords) ? keywords.at(0) : keywords;
-    if (!keyword?.trim()) {
-      koaCtx.body = { success: true, items: [] };
-      return;
-    }
+  async function searchBilibili(keyword: string) {
+    const cacheKey = getSearchCacheKey(keyword);
+    const catalog = await getSearchCatalog();
+    const catalogClickCounts = await getSearchClickCounts(catalog);
+    const localMatches = filterCachedBilibiliSearchVideos(
+      catalog,
+      keyword,
+      catalogClickCounts,
+    );
+    ktvLogger.info(
+      `[Search] keyword="${keyword}" cacheKey="${cacheKey}" catalog=${catalog.length} localMatches=${localMatches.length}`,
+    );
 
-    try {
-      const cacheKey = getSearchCacheKey(keyword);
-      const catalog = await getSearchCatalog();
-      const catalogClickCounts = await getSearchClickCounts(catalog);
-      const localMatches = filterCachedBilibiliSearchVideos(
-        catalog,
-        keyword,
-        catalogClickCounts,
+    let items: BilibiliSearchVideo[] = localMatches.slice(0, SEARCH_LIMIT);
+
+    if (items.length < SEARCH_MIN_RESULTS) {
+      let remoteOrExact = await storage.get<BilibiliSearchVideo[]>(
+        SEARCH_CACHE_NAMESPACE,
+        cacheKey,
       );
-      ktvLogger.info(
-        `[Search] keyword="${keyword}" cacheKey="${cacheKey}" catalog=${catalog.length} localMatches=${localMatches.length}`,
-      );
-
-      let items: BilibiliSearchVideo[] = localMatches.slice(0, 20);
-
-      if (items.length < 8) {
-        let remoteOrExact = await storage.get<BilibiliSearchVideo[]>(
+      const fromSearchCache = !!remoteOrExact?.length;
+      if (!remoteOrExact?.length) {
+        ktvLogger.info(`[Search] calling Bilibili API for "${keyword}"`);
+        const { items: rawItems, directBvids } =
+          await searchBilibiliKtvVideos(keyword);
+        const beforeFilter = rawItems.length;
+        remoteOrExact = filterBilibiliSearchVideosByRelevance(
+          rawItems,
+          keyword,
+          directBvids,
+        );
+        ktvLogger.info(
+          `[Search] API raw=${beforeFilter} direct=${directBvids.size} after-filter=${remoteOrExact.length}`,
+        );
+        await fetchBilibiliVideoParts(remoteOrExact);
+        await storage.set(
           SEARCH_CACHE_NAMESPACE,
           cacheKey,
+          remoteOrExact,
+          SEARCH_CACHE_EXPIRE_TIME,
         );
-        const fromSearchCache = !!remoteOrExact?.length;
-        if (!remoteOrExact?.length) {
-          ktvLogger.info(`[Search] calling Bilibili API for "${keyword}"`);
-          const { items: rawItems, directBvids } =
-            await searchBilibiliKtvVideos(keyword);
-          const beforeFilter = rawItems.length;
-          remoteOrExact = filterBilibiliSearchVideosByRelevance(
-            rawItems,
-            keyword,
-            directBvids,
-          );
-          ktvLogger.info(
-            `[Search] API raw=${beforeFilter} direct=${directBvids.size} after-filter=${remoteOrExact.length}`,
-          );
-          await fetchBilibiliVideoParts(remoteOrExact);
-          await storage.set(
-            SEARCH_CACHE_NAMESPACE,
-            cacheKey,
-            remoteOrExact,
-            SEARCH_CACHE_EXPIRE_TIME,
-          );
-        } else {
-          ktvLogger.info(
-            `[Search] search-cache hit for "${cacheKey}" items=${remoteOrExact.length}`,
-          );
-        }
+      } else {
+        ktvLogger.info(
+          `[Search] search-cache hit for "${cacheKey}" items=${remoteOrExact.length}`,
+        );
+      }
 
-        /*TODO
+      /*TODO
                     /api/bilibiliSearch 在缓存回写时会把 mergedCatalog 整体写回 Redis，
                     但没有任何上限或裁剪逻辑（mergeBilibiliSearchVideos(catalog, remoteOrExact) 会持续累加）。
                     在搜索频繁/关键词多的情况下，这个全局目录可能无限增长，
@@ -1324,40 +1329,78 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
                     （例如只保留 Top-N 的高分/高点击/有优先 tag 的条目，或按时间/点击做淘汰），
                     并避免对超大 catalog 做全量 clickCounts 拉取。
                  */
-        const mergedCatalog = mergeBilibiliSearchVideos(catalog, remoteOrExact);
-        await saveSearchCatalog(mergedCatalog);
+      const mergedCatalog = mergeBilibiliSearchVideos(catalog, remoteOrExact);
+      await saveSearchCatalog(mergedCatalog);
 
-        const mergedClickCounts = await getSearchClickCounts(mergedCatalog);
-        const refreshedLocalMatches = filterCachedBilibiliSearchVideos(
-          mergedCatalog,
-          keyword,
-          mergedClickCounts,
-        );
-        const remoteSorted = sortBilibiliSearchVideos(
-          remoteOrExact,
-          keyword,
-          mergedClickCounts,
-        );
-        items = mergeBilibiliSearchVideos(
-          refreshedLocalMatches,
-          remoteSorted,
-        ).slice(0, 20);
-        ktvLogger.info(
-          `[Search] fromSearchCache=${fromSearchCache} refreshedLocalMatches=${refreshedLocalMatches.length} remoteSorted=${remoteSorted.length} finalItems=${items.length}`,
-        );
-      } else {
-        ktvLogger.info(`[Search] catalog-only path items=${items.length}`);
-      }
-
-      const clickCounts = await getSearchClickCounts(items);
-      const sortedItems = sortBilibiliSearchVideos(items, keyword, clickCounts);
+      const mergedClickCounts = await getSearchClickCounts(mergedCatalog);
+      const refreshedLocalMatches = filterCachedBilibiliSearchVideos(
+        mergedCatalog,
+        keyword,
+        mergedClickCounts,
+      );
+      const remoteSorted = sortBilibiliSearchVideos(
+        remoteOrExact,
+        keyword,
+        mergedClickCounts,
+      );
+      items = mergeBilibiliSearchVideos(
+        refreshedLocalMatches,
+        remoteSorted,
+      ).slice(0, SEARCH_LIMIT);
       ktvLogger.info(
-        `[Search] returning ${sortedItems.length} items for "${keyword}"`,
+        `[Search] fromSearchCache=${fromSearchCache} refreshedLocalMatches=${refreshedLocalMatches.length} remoteSorted=${remoteSorted.length} finalItems=${items.length}`,
+      );
+    } else {
+      ktvLogger.info(`[Search] catalog-only path items=${items.length}`);
+    }
+
+    const clickCounts = await getSearchClickCounts(items);
+    return sortBilibiliSearchVideos(items, keyword, clickCounts);
+  }
+
+  async function searchVideos(keyword: string) {
+    const matches = atlas?.search(keyword, SEARCH_LIMIT) ?? [];
+    if (!matches.length) return searchBilibili(keyword);
+
+    const ids = new Set(matches.map((item) => item.bvid));
+    const [covers, extra] = await Promise.all([
+      getCachedBilibiliCovers(storage, [...ids]),
+      matches.length >= SEARCH_MIN_RESULTS
+        ? []
+        : searchBilibili(keyword).catch((error) => {
+            if (error instanceof StorageUnavailableError) throw error;
+            ktvLogger.warn(
+              "[Search] B 站补充搜索失败",
+              error instanceof Error ? error.message : error,
+            );
+            return [];
+          }),
+    ]);
+    for (const item of matches) item.pic = covers[item.bvid] || "";
+    // Atlas 的分 P 和排序优先，避免合并进 B 站缓存或被点击热度重排。
+    return [...matches, ...extra.filter((item) => !ids.has(item.bvid))].slice(
+      0,
+      SEARCH_LIMIT,
+    );
+  }
+
+  router.get("/api/bilibiliSearch", async (koaCtx) => {
+    const { keyword: keywords } = koaCtx.query;
+    const keyword = Array.isArray(keywords) ? keywords.at(0) : keywords;
+    if (!keyword?.trim()) {
+      koaCtx.body = { success: true, items: [] };
+      return;
+    }
+
+    try {
+      const items = await searchVideos(keyword);
+      ktvLogger.info(
+        `[Search] returning ${items.length} items for "${keyword}"`,
       );
       koaCtx.body = {
         success: true,
         keyword: normalizeSearchText(keyword),
-        items: attachProxyImage(sortedItems),
+        items: attachProxyImage(items),
       };
     } catch (error) {
       if (error instanceof StorageUnavailableError) throw error;
@@ -1859,11 +1902,5 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
   app.use(router.routes()).use(router.allowedMethods());
 
   // 返回 app
-  return {
-    app,
-    close: () => {
-      clearInterval(cacheCleanupTimer);
-      remoteApps.close();
-    },
-  };
+  return { app, close };
 }

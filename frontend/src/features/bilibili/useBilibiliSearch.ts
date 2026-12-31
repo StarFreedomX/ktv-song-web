@@ -25,6 +25,24 @@ const buildBilibiliSongTitle = (
   return `${item.title} - P${part.page} ${part.part}`;
 };
 
+function queueSongTitle(
+  item: BilibiliSearchVideo,
+  part: BilibiliVideoPart | null,
+) {
+  const title = normalizeBilibiliTitle(buildBilibiliSongTitle(item, part));
+  if (!item.song || !part || item.parts.length !== 1) {
+    return title || item.song?.title || "";
+  }
+
+  // 曲库可能只返回合集里命中的一个分 P，按 atlas 的点歌规则保留分 P 名。
+  const partTitle = normalizeBilibiliTitle(part.part);
+  const combined =
+    title && partTitle && title !== partTitle
+      ? `${title} · ${partTitle}`
+      : title || partTitle;
+  return (combined || item.song.title || "B站视频").trim().slice(0, 100);
+}
+
 const OFF_VOCAL_HINT_PATTERNS = [
   /\boff[\s_-]*vocal\b/i,
   /\boffvocal\b/i,
@@ -73,9 +91,11 @@ const shouldWarnBilibiliInstrumental = (
 ) => {
   if (!item) return false;
 
-  const hasMultipleParts = Array.isArray(item.parts) && item.parts.length > 1;
-  if (hasMultipleParts) {
-    const currentPart = part || item.parts[0];
+  const currentPart = part ?? item.parts?.[0];
+  if (currentPart?.vocal === "off") return true;
+  if (currentPart?.vocal === "on") return false;
+
+  if (item.parts?.length > 1) {
     const partHint = currentPart
       ? getVocalHintState(currentPart.part)
       : "unknown";
@@ -185,7 +205,7 @@ export function useBilibiliSearch({
   ) {
     if (!confirmSelection(item, part)) return null;
     const added = await enqueue({
-      title: normalizeBilibiliTitle(buildBilibiliSongTitle(item, part)),
+      title: queueSongTitle(item, part),
       url: getBilibiliVideoUrl(item.bvid, page, "app"),
     });
     if (added) void trackBilibiliSelection(item);
@@ -202,7 +222,9 @@ export function useBilibiliSearch({
 
   const preview = (item: BilibiliSearchVideo) => {
     if (!item?.bvid) return;
-    openPreview(getBilibiliVideoUrl(item.bvid, 1, "app"));
+    openPreview(
+      getBilibiliVideoUrl(item.bvid, item.parts?.[0]?.page ?? 1, "app"),
+    );
   };
 
   return {

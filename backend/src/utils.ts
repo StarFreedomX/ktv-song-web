@@ -267,9 +267,11 @@ function getBilibiliInstrumentalWarning(
   item: Pick<BilibiliSearchVideo, "title" | "tags" | "rawTags" | "parts">,
   part?: BilibiliVideoPart | null,
 ) {
-  const hasMultipleParts = Array.isArray(item.parts) && item.parts.length > 1;
-  if (hasMultipleParts) {
-    const currentPart = part || item.parts[0];
+  const currentPart = part ?? item.parts?.[0];
+  if (currentPart?.vocal === "off") return true;
+  if (currentPart?.vocal === "on") return false;
+
+  if (item.parts?.length > 1) {
     const partHint = currentPart
       ? getVocalHintState(currentPart.part)
       : "unknown";
@@ -309,7 +311,7 @@ function normalizeBilibiliSearchVideo(item: BilibiliSearchVideo) {
       : [],
     parts: Array.isArray(item.parts)
       ? item.parts.map((part) => ({
-          page: part.page,
+          ...part,
           part: part.part || `P${part.page}`,
         }))
       : [],
@@ -510,6 +512,12 @@ async function getCachedBilibiliCovers(storage: Storage, bvids: string[]) {
   return { ...covers, ...fetched };
 }
 
+function detectBilibiliTags(title: string) {
+  return BILIBILI_DETECT_TAGS.filter((tag) =>
+    BILIBILI_TAG_MATCHERS[tag].test(title),
+  );
+}
+
 async function searchBilibiliKtvVideos(keyword: string) {
   const trimmedKeyword = keyword.trim();
   if (!trimmedKeyword) return { items: [], directBvids: new Set<string>() };
@@ -538,9 +546,6 @@ async function searchBilibiliKtvVideos(keyword: string) {
       return;
     }
     const titleText = stripHtml(item.title || bvid);
-    const detectedTags = BILIBILI_DETECT_TAGS.filter((t) =>
-      BILIBILI_TAG_MATCHERS[t]?.test(titleText),
-    );
     mergedMap.set(
       bvid,
       normalizeBilibiliSearchVideo({
@@ -550,7 +555,7 @@ async function searchBilibiliKtvVideos(keyword: string) {
         author: stripHtml(item.author || ""),
         // Only label tags that actually appear in the title. The query tag itself is NOT a reliable signal.
         // Otherwise users will see "ニコカラ" tags on videos whose titles never mention it.
-        tags: detectedTags.length ? [...detectedTags] : [],
+        tags: detectBilibiliTags(titleText),
         rawTags: parseBilibiliRawTags(item.tag),
         parts: [],
       }),
@@ -1331,6 +1336,7 @@ const songListTools = {
 };
 
 export {
+  detectBilibiliTags,
   fetchBilibiliCovers,
   fetchBilibiliVideoParts,
   filterCachedBilibiliSearchVideos,
