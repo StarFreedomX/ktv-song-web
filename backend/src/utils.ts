@@ -179,18 +179,28 @@ function stripHtml(input: string) {
     .trim();
 }
 
+// 装饰符号直接忽略，空格和标点保留到分词时再处理。
+const SEARCH_DECORATIONS = /[·・×♪♫★☆]/g;
+const SEARCH_SEPARATORS =
+  /[\s\-_.|/\\()[\]{}【】「」『』'"`~!@#$%^&*+=,。?:;]+/g;
+
+function foldSearchText(input: string) {
+  // 先统一全半角并拆出浊点，再将片假名转为平假名，最后合成浊音。
+  return (input || "")
+    .normalize("NFKD")
+    .replace(/[ァ-ヶヽ]/gu, (kana) =>
+      String.fromCharCode(kana.charCodeAt(0) - 0x60),
+    )
+    .normalize("NFC")
+    .toLowerCase();
+}
+
+function compactSearchText(folded: string) {
+  return folded.replace(SEARCH_DECORATIONS, "").replace(SEARCH_SEPARATORS, "");
+}
+
 function normalizeSearchText(input: string) {
-  return (
-    (input || "")
-      .toLowerCase()
-      // Include fullwidth variants (／ ～ ·) and ideographic space (U+3000) which
-      // are common B站 title separators but blocked substring matching (e.g.
-      // "Lemon／米津玄師" would not match keyword "lemon米津玄師").
-      .replace(
-        /[\s\-_.|/\\()[\]{}【】「」『』（）'"'`~!@#$%^&*+=,，。！？：:；;／～·　・×♪♫★☆×]/g,
-        "",
-      )
-  );
+  return compactSearchText(foldSearchText(input));
 }
 
 function normalizeBilibiliPic(pic?: string) {
@@ -613,10 +623,12 @@ function sortBilibiliSearchVideos(
 }
 
 function scoreBilibiliSearchVideo(item: BilibiliSearchVideo, keyword: string) {
-  const normalizedKeyword = normalizeSearchText(keyword);
+  const foldedKeyword = foldSearchText(keyword);
+  const normalizedKeyword = compactSearchText(foldedKeyword);
   if (!normalizedKeyword) return 0;
 
-  const titleText = normalizeSearchText(item.title);
+  const foldedTitle = foldSearchText(item.title);
+  const titleText = compactSearchText(foldedTitle);
   const tagsText = normalizeSearchText(item.tags.join(" "));
   const partsText = normalizeSearchText(
     item.parts.map((part) => part.part).join(" "),
@@ -652,10 +664,9 @@ function scoreBilibiliSearchVideo(item: BilibiliSearchVideo, keyword: string) {
     "ft",
   ]);
 
-  const tokens = (keyword || "")
-    .toLowerCase()
-    .split(/[\s\-_.|/\\()[\]{}【】「」『』（）'"`~!@#$%^&*+=,，。！？：:；;]+/g)
-    .map((t) => normalizeSearchText(t))
+  const tokens = foldedKeyword
+    .replace(SEARCH_DECORATIONS, "")
+    .split(SEARCH_SEPARATORS)
     .filter((t) => t.length >= 3 && !stopwords.has(t));
 
   const tokenHits = tokens.length
@@ -694,7 +705,10 @@ function scoreBilibiliSearchVideo(item: BilibiliSearchVideo, keyword: string) {
 
   const firstIndex = haystack.indexOf(normalizedKeyword);
   if (firstIndex >= 0) score += Math.max(0, 40 - firstIndex);
-  score += Math.max(0, 20 - Math.max(0, item.title.length - keyword.length));
+  score += Math.max(
+    0,
+    20 - Math.max(0, foldedTitle.length - foldedKeyword.length),
+  );
 
   // Token hits: reward each token matched in title/parts.
   if (tokens.length) score += tokenHits * 35;
