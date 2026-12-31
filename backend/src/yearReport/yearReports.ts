@@ -1,9 +1,7 @@
 import { LRUCache } from "lru-cache";
 import type { ArchiveStore } from "@/archiveStore";
-import ktvLogger from "@/logger";
 import type { Storage } from "@/storage";
-import { BILIBILI_COVER_NAMESPACE } from "@/types";
-import { fetchBilibiliCovers } from "@/utils";
+import { getCachedBilibiliCovers } from "@/utils";
 import {
   buildYearReport,
   getYearRange,
@@ -13,7 +11,6 @@ import {
 } from "./report";
 
 const REPORT_TTL_MS = 60 * 60 * 1000;
-const COVER_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** 年度总结：只读房间存档，按年份统计后缓存在进程内。 */
 export class YearReports {
@@ -52,13 +49,16 @@ export class YearReports {
   /** 首页封面墙，开放前也能看。 */
   async getWall(year: number) {
     const { wall } = this.getReport(year);
-    const covers = await this.getCovers(wall);
+    const covers = await getCachedBilibiliCovers(this.storage, wall);
     return wall.flatMap((bvid) => covers[bvid] || []);
   }
 
   async getSite(year: number) {
     const { top, ...site } = this.getReport(year).site;
-    const covers = await this.getCovers(top.map(({ bvid }) => bvid));
+    const covers = await getCachedBilibiliCovers(
+      this.storage,
+      top.map(({ bvid }) => bvid),
+    );
     return { ...site, top: top.map((song) => withCover(song, covers)) };
   }
 
@@ -66,7 +66,8 @@ export class YearReports {
     const person = this.getReport(year).people.get(normalizeName(name));
     if (!person) return null;
     const { first, partner, top, onlyMine } = person;
-    const covers = await this.getCovers(
+    const covers = await getCachedBilibiliCovers(
+      this.storage,
       [
         ...(first.song ? [first.song] : []),
         ...(partner?.shared ?? []),
@@ -82,33 +83,6 @@ export class YearReports {
       top: top.map(attach),
       onlyMine: { ...onlyMine, songs: onlyMine.songs.map(attach) },
     };
-  }
-
-  /** 查不到的封面留空，不影响报告本身。 */
-  private async getCovers(bvids: string[]) {
-    const ids = [...new Set(bvids.filter(Boolean))];
-    const covers = await this.storage.getMany<string>(
-      BILIBILI_COVER_NAMESPACE,
-      ids,
-    );
-    const missing = ids.filter((bvid) => covers[bvid] === undefined);
-    if (!missing.length) return covers;
-    let fetched: Record<string, string>;
-    try {
-      fetched = await fetchBilibiliCovers(missing);
-    } catch (error) {
-      ktvLogger.warn(
-        "[YearReport] 封面查询失败",
-        error instanceof Error ? error.message : error,
-      );
-      return covers;
-    }
-    await Promise.all(
-      Object.entries(fetched).map(([bvid, cover]) =>
-        this.storage.set(BILIBILI_COVER_NAMESPACE, bvid, cover, COVER_TTL_MS),
-      ),
-    );
-    return { ...covers, ...fetched };
   }
 }
 

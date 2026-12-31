@@ -1,5 +1,6 @@
 import axios, { type AxiosResponse } from "axios";
 import {
+  BILIBILI_COVER_NAMESPACE,
   BilibiliSearchVideo,
   BilibiliVideoPart,
   DATABASE_NAME,
@@ -482,6 +483,31 @@ async function fetchBilibiliCovers(bvids: string[]) {
       typeof pic === "string" ? pic.replace(/^(https?:)?\/\//, "https://") : "";
   }
   return covers;
+}
+
+const COVER_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+async function getCachedBilibiliCovers(storage: Storage, bvids: string[]) {
+  const ids = [...new Set(bvids.filter(Boolean))];
+  const covers = await storage.getMany<string>(BILIBILI_COVER_NAMESPACE, ids);
+  const missing = ids.filter((bvid) => covers[bvid] === undefined);
+  if (!missing.length) return covers;
+  let fetched: Record<string, string>;
+  try {
+    fetched = await fetchBilibiliCovers(missing);
+  } catch (error) {
+    ktvLogger.warn(
+      "[Bilibili] 封面查询失败",
+      error instanceof Error ? error.message : error,
+    );
+    return covers;
+  }
+  await Promise.all(
+    Object.entries(fetched).map(([bvid, cover]) =>
+      storage.set(BILIBILI_COVER_NAMESPACE, bvid, cover, COVER_TTL_MS),
+    ),
+  );
+  return { ...covers, ...fetched };
 }
 
 async function searchBilibiliKtvVideos(keyword: string) {
@@ -1311,6 +1337,7 @@ export {
   filterBilibiliSearchVideosByRelevance,
   getBilibiliInstrumentalWarning,
   getBilibiliVideoParts,
+  getCachedBilibiliCovers,
   isBilibiliUrl,
   mergeBilibiliSearchVideos,
   normalizeBilibiliSearchVideo,
