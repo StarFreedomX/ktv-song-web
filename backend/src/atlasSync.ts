@@ -1,52 +1,82 @@
-import axios from "axios";
-import { AtlasCatalog, type AtlasLibrary } from "@/atlasCatalog";
+import { join } from "node:path";
+import { Worker } from "node:worker_threads";
 import ktvLogger from "@/logger";
+import type { BilibiliSearchVideo } from "@/types";
+
+export interface AtlasQuery {
+  id: number;
+  keyword: string;
+  limit: number;
+}
+export type AtlasReply = { id: number; items: BilibiliSearchVideo[] };
 
 export function startAtlasSync(baseUrl: string, intervalMs: number) {
-  let catalog: AtlasCatalog | undefined;
-  let etag: string | undefined;
-  let timer: NodeJS.Timeout | undefined;
-  const controller = new AbortController();
+  let worker: Worker | undefined;
+  let restart: NodeJS.Timeout | undefined;
+  let nextId = 0;
+  const pending = new Map<number, (items: BilibiliSearchVideo[]) => void>();
 
-  async function sync() {
-    try {
-      const response = await axios.get<AtlasLibrary>("/api/library", {
-        baseURL: baseUrl,
-        headers: {
-          "Accept-Encoding": "gzip, br, deflate",
-          ...(etag && { "If-None-Match": etag }),
-        },
-        signal: controller.signal,
-        timeout: 60_000,
-        validateStatus: (status) => status === 200 || status === 304,
-      });
-      if (response.status === 304 || controller.signal.aborted) return;
-      // 索引构建成功后再替换曲库和 ETag，失败时下一轮仍从上一版同步。
-      catalog = new AtlasCatalog(response.data);
-      etag = response.headers.etag;
-      ktvLogger.info("[Atlas] 曲库已更新", response.data.version);
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        ktvLogger.warn(
-          "[Atlas] 同步失败",
-          error instanceof Error ? error.message : error,
-        );
-      }
-    } finally {
-      // Node 会把超出 32 位有符号整数范围的延时降为 1 毫秒。
-      if (!controller.signal.aborted) {
-        timer = setTimeout(sync, Math.min(intervalMs, 2_147_483_647));
-      }
-    }
+  function releaseQueries() {
+    worker = undefined;
+    for (const resolve of pending.values()) resolve([]);
+    pending.clear();
   }
 
-  void sync();
+  function retry(reason: unknown) {
+    releaseQueries();
+    ktvLogger.warn(
+      "[Atlas] 工作线程中断，稍后重启",
+      reason instanceof Error ? reason.message : reason,
+    );
+    restart = setTimeout(start, 5000);
+  }
+
+  function start() {
+    // 开发时用 tsx 加载源码，构建后两个入口都在 lib 目录。
+    const source = __filename.endsWith(".ts");
+    let current: Worker;
+    try {
+      current = new Worker(
+        join(__dirname, source ? "atlasWorker.ts" : "atlasWorker.js"),
+        {
+          workerData: { baseUrl, intervalMs },
+          execArgv: source ? ["--require", "tsx/cjs"] : [],
+        },
+      );
+    } catch (error) {
+      retry(error);
+      return;
+    }
+    worker = current;
+    current.on("message", ({ id, items }: AtlasReply) => {
+      pending.get(id)?.(items);
+      pending.delete(id);
+    });
+    // 未捕获异常会依次触发 error 和 exit，同一个线程只处理一次。
+    current.on("error", (error) => {
+      if (worker === current) retry(error);
+    });
+    current.on("exit", (code) => {
+      if (worker === current) retry(`退出码 ${code}`);
+    });
+  }
+
+  start();
   return {
-    search: (keyword: string, limit: number) =>
-      catalog?.search(keyword, limit) ?? [],
+    search(keyword: string, limit: number): Promise<BilibiliSearchVideo[]> {
+      const current = worker;
+      if (!current) return Promise.resolve([]);
+      return new Promise((resolve) => {
+        const id = ++nextId;
+        pending.set(id, resolve);
+        current.postMessage({ id, keyword, limit } satisfies AtlasQuery);
+      });
+    },
     close() {
-      clearTimeout(timer);
-      controller.abort();
+      clearTimeout(restart);
+      const current = worker;
+      releaseQueries();
+      return current?.terminate();
     },
   };
 }

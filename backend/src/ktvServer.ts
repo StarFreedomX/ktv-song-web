@@ -255,8 +255,8 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
 
   const close = () => {
     clearInterval(cacheCleanupTimer);
-    atlas?.close();
     remoteApps.close();
+    return atlas?.close();
   };
   (app as any).closeAll = close;
 
@@ -1359,7 +1359,7 @@ export function runKTVServer(storage: Storage, archiveStore: ArchiveStore) {
   }
 
   async function searchVideos(keyword: string) {
-    const matches = atlas?.search(keyword, SEARCH_LIMIT) ?? [];
+    const matches = (await atlas?.search(keyword, SEARCH_LIMIT)) ?? [];
     if (!matches.length) return searchBilibili(keyword);
 
     const ids = new Set(matches.map((item) => item.bvid));

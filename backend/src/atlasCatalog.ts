@@ -6,6 +6,8 @@ type SongInfo = NonNullable<BilibiliSearchVideo["song"]>;
 /** GET /api/library 公开快照中用于检索和点歌的字段。 */
 export interface AtlasLibrary {
   version: string;
+  epoch?: string;
+  uploadersUpdatedAt?: string | null;
   artists?: { name: string; aliases: string[] }[];
   categories: { id: string; name: string; aliases: string[] }[];
   uploaders: { mid: number; name: string }[];
@@ -15,6 +17,7 @@ export interface AtlasLibrary {
     categoryIds: string[];
   })[];
   videos: {
+    id: string;
     bvid: string;
     songId: string | null;
     available: boolean;

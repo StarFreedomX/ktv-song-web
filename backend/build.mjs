@@ -17,11 +17,11 @@ const external = [
 
 async function run() {
   await esbuild.build({
-    entryPoints: ["src/index.ts"],
+    entryPoints: ["src/index.ts", "src/atlasWorker.ts"],
     bundle: true,
     platform: "node",
     target: "node18",
-    outfile: "lib/index.js",
+    outdir: "lib",
     format: "cjs",
     sourcemap: true,
     external: external,

@@ -24,7 +24,7 @@ if (!mainPath) {
 }
 
 console.log("Start analyzing, project root:", projectRoot);
-const files = [mainPath];
+const files = [mainPath, path.join(projectRoot, "lib/atlasWorker.js")];
 const { fileList: fileSet } = await nodeFileTrace(files, {
   base: projectRoot,
 });
