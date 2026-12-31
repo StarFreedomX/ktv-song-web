@@ -162,20 +162,22 @@ describe("曲库增量同步", () => {
     ]);
   });
 
-  test.each([200, 404])(
-    "增量接口返回重置指令或不支持增量时重新读取整库（HTTP %i）",
-    async (status) => {
-      const fresh = { ...library, epoch: "changed" };
-      jest
-        .spyOn(axios, "get")
-        .mockResolvedValueOnce({
-          status,
-          data: status === 404 ? null : { mode: "reset" },
-        })
-        .mockResolvedValueOnce({ status: 200, data: fresh });
-      expect(await loadAtlasLibrary(baseUrl, library)).toEqual(fresh);
+  test.each([
+    { reason: "服务端要求重置", status: 200, data: { mode: "reset" } },
+    { reason: "增量接口返回 404", status: 404, data: null },
+    {
+      reason: "增量与本地曲库的 epoch 不一致",
+      status: 200,
+      data: { ...unchanged, epoch: "changed" },
     },
-  );
+  ])("$reason，重新读取整库", async ({ status, data }) => {
+    const fresh = { ...library, epoch: "changed" };
+    jest
+      .spyOn(axios, "get")
+      .mockResolvedValueOnce({ status, data })
+      .mockResolvedValueOnce({ status: 200, data: fresh });
+    expect(await loadAtlasLibrary(baseUrl, library)).toEqual(fresh);
+  });
 });
 
 describe("曲库和 B 站合并搜索", () => {

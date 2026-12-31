@@ -82,8 +82,13 @@ export async function loadAtlasLibrary(
         validateStatus: (code) => code === 200 || code === 404,
       },
     );
-    if (status !== 404 && data.mode !== "reset")
-      return applyDelta(current, data);
+    if (status === 200 && data?.mode === "delta") {
+      try {
+        return applyDelta(current, data);
+      } catch {
+        // 沿用旧游标会反复拿到同一份无效增量，改用完整快照恢复同步。
+      }
+    }
   }
 
   const { data } = await axios.get<AtlasLibrary>("/api/library", options);
