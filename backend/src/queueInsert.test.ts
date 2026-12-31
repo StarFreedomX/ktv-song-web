@@ -30,6 +30,11 @@ test("待唱数最多或并列最多的人再点歌时追加到队尾", () => {
   expect(insert("ababc", "a")).toBe("ababcA");
 });
 
+test("补入第三轮时不能越过第三轮开始前的歌，即使第四轮已经开始", () => {
+  expect(insert("ababxb", "a")).toBe("ababxAb");
+  expect(insert("ababxbb", "a")).toBe("ababxAbb");
+});
+
 test("追平最高轮次时仍按原有轮流顺序插入", () => {
   expect(insert("ababac", "b")).toBe("ababaBc");
 });
