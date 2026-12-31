@@ -25,7 +25,16 @@ test("同一轮内按点歌人首次出现的先后排", () => {
   expect(insert("abbb", "a")).toBe("abAbb");
 });
 
-test("挪到队尾的歌不会把别人的新歌拖到它后面", () => {
+test("待唱数最多或并列最多的人再点歌时追加到队尾", () => {
+  expect(insert("aaab", "a")).toBe("aaabA");
+  expect(insert("ababc", "a")).toBe("ababcA");
+});
+
+test("追平最高轮次时仍按原有轮流顺序插入", () => {
+  expect(insert("ababac", "b")).toBe("ababaBc");
+});
+
+test("追赶轮次时，挪到队尾的歌不会把新歌拖到它后面", () => {
   expect(insert("abcbcabcabcabd", "e")).toBe("abcEbcabcabcabd");
   expect(insert("abcbcabcabcabd", "a")).toBe("abcbcabcabcaAbd");
   expect(insert("bcbcbcbcd", "a")).toBe("bcAbcbcbcd");
