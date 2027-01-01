@@ -10,7 +10,11 @@ export const nicknameKey: InjectionKey<Ref<string>> = Symbol("nickname");
 
 export function readStoredSettings(): Partial<RoomSettings> {
   try {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    const settings: Partial<RoomSettings> = JSON.parse(
+      localStorage.getItem(SETTINGS_KEY) || "{}",
+    );
+    settings.nickname ??= localStorage.getItem("ktv_nickname") ?? "";
+    return settings;
   } catch {
     return {};
   }
@@ -21,8 +25,7 @@ export function useRoomSettings() {
 
   // 统一配置中缺失的字段仍读取旧存储键。
   const settings = ref<RoomSettings>({
-    nickname:
-      localData.nickname ?? (localStorage.getItem("ktv_nickname") || ""),
+    nickname: localData.nickname ?? "",
     insertMode: localData.insertMode === "tail" ? "tail" : "rotation",
     jumpMode:
       localData.jumpMode ??

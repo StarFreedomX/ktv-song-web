@@ -112,12 +112,35 @@ function blankPage(first: boolean) {
   };
 }
 
-function paginate(ctx: Context, { rows, spansDays }: PlaylistSnapshot) {
+// 长歌单分段排版和绘制，给浏览器机会处理切换、关闭和重绘。
+async function forEachRow<T>(
+  rows: T[],
+  signal: AbortSignal,
+  visit: (row: T, index: number) => void,
+) {
+  let start = performance.now();
+  for (const [index, row] of rows.entries()) {
+    visit(row, index);
+    if (performance.now() - start < 8) continue;
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    signal.throwIfAborted();
+    start = performance.now();
+  }
+}
+
+async function paginate(
+  ctx: Context,
+  { rows, spansDays }: PlaylistSnapshot,
+  onlyMine: boolean,
+  signal: AbortSignal,
+) {
   let page = blankPage(true);
   const pages = [page];
   const digits = String(rows.length).length;
   ctx.font = titleFont;
-  rows.forEach((row, i) => {
+  await forEachRow(rows, signal, (row, i) => {
+    // 在排版时跳过其他人的歌，保留完整歌单的序号、位数和统计。
+    if (onlyMine && !row.isMine) return;
     const lines = wrap(
       ctx,
       row.title.trim() || "（未命名歌曲）",
@@ -360,9 +383,18 @@ function context(canvas: HTMLCanvasElement) {
 }
 
 // 分页只测量一次。一次只为当前页分配画布，编码完即释放像素缓冲区。
-export function layoutPlaylist(list: PlaylistSnapshot) {
-  const pages = paginate(context(document.createElement("canvas")), list);
-  async function render(index: number, isDark: boolean) {
+export async function layoutPlaylist(
+  list: PlaylistSnapshot,
+  onlyMine: boolean,
+  signal: AbortSignal,
+) {
+  const pages = await paginate(
+    context(document.createElement("canvas")),
+    list,
+    onlyMine,
+    signal,
+  );
+  async function render(index: number, isDark: boolean, signal: AbortSignal) {
     const page = pages[index];
     const colors = isDark ? dark : light;
     const canvas = document.createElement("canvas");
@@ -374,14 +406,14 @@ export function layoutPlaylist(list: PlaylistSnapshot) {
       drawCard(ctx, colors, page.height);
       drawHeader(ctx, colors, list, page.header, index, pages.length);
       let top = margin + topBar + page.header;
-      for (const row of page.rows) {
-        if (row !== page.rows[0]) {
+      await forEachRow(page.rows, signal, (row, i) => {
+        if (i > 0) {
           ctx.fillStyle = colors.divider;
           ctx.fillRect(textX, top - 1, right - textX, 2);
         }
         drawRow(ctx, colors, row, top);
         top += row.height;
-      }
+      });
       drawFooter(ctx, colors, page.height, index, pages.length);
       return await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob(

@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, shallowRef, watch } from "vue";
+import { computed, inject, onUnmounted, ref, shallowRef, watch } from "vue";
 import { X } from "@lucide/vue";
 import BaseModal from "@/modals/components/BaseModal.vue";
 import ComfirmButton from "@/modals/components/ComfirmButton.vue";
+import {
+  nicknameKey,
+  readStoredSettings,
+} from "@/features/room/useRoomSettings";
 import { isDarkTheme } from "@/theme";
 import {
   playlistCsv,
@@ -14,8 +18,15 @@ import { layoutPlaylist } from "./playlistImage";
 
 const open = defineModel<boolean>({ required: true });
 const props = defineProps<PlaylistSource>();
+const nickname = inject(nicknameKey, null);
 const playlist = shallowRef<PlaylistSnapshot>();
-const layout = shallowRef<ReturnType<typeof layoutPlaylist>>();
+const onlyMine = ref(false);
+const mySongCount = computed(
+  () => playlist.value?.rows.filter((row) => row.isMine).length ?? 0,
+);
+const layout = shallowRef<Awaited<ReturnType<typeof layoutPlaylist>>>();
+const retry = ref(0);
+let drawing: Promise<Blob> | undefined;
 const page = ref(0);
 const pageCount = computed(() => layout.value?.pageCount ?? 1);
 const dark = ref(false);
@@ -33,67 +44,77 @@ function clearImage() {
   imageUrl.value = "";
 }
 
-function preparePreview() {
-  if (!playlist.value) return;
-  try {
-    layout.value = layoutPlaylist(playlist.value);
-    failed.value = false;
-  } catch {
-    layout.value = undefined;
-    failed.value = true;
-  }
-}
-
 watch(open, (visible) => {
   if (visible) {
-    playlist.value = snapshotPlaylist(props);
+    playlist.value = snapshotPlaylist(
+      props,
+      nickname?.value ?? readStoredSettings().nickname,
+    );
     dark.value = isDarkTheme();
-    page.value = 0;
-    preparePreview();
+    onlyMine.value = mySongCount.value > 0;
   } else {
     busy.value = false;
-    clearImage();
-    layout.value = undefined;
     playlist.value = undefined;
   }
+});
+watch([playlist, onlyMine], () => {
+  clearImage();
+  page.value = 0;
+  if (preview.value) preview.value.scrollTop = 0;
+  layout.value = undefined;
 });
 onUnmounted(clearImage);
 
 watch(
-  [layout, page, dark],
-  async ([poster, index, isDark], [, previous], onCleanup) => {
-    if (!poster) return;
+  [playlist, onlyMine, page, dark, retry],
+  async ([list, mine, index, isDark], [, , previous], onCleanup) => {
+    if (!list) return;
     busy.value = true;
     failed.value = false;
-    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let job: Promise<Blob> | undefined;
     let pendingUrl = "";
     onCleanup(() => {
-      cancelled = true;
+      controller.abort();
       if (pendingUrl) URL.revokeObjectURL(pendingUrl);
     });
     try {
-      const blob = await poster.render(index, isDark);
-      if (cancelled) return;
+      if (!layout.value) {
+        const poster = await layoutPlaylist(list, mine, signal);
+        if (signal.aborted) return;
+        layout.value = poster;
+      }
+      // toBlob 无法中断。只等当前画布释放，期间的多次切换只绘制最后一次。
+      if (drawing) {
+        await drawing.catch(() => {});
+        if (signal.aborted) return;
+      }
+      job = layout.value.render(index, isDark, signal);
+      drawing = job;
+      const blob = await job;
+      if (signal.aborted) return;
       // 在旧图仍可见时解码新图，换色保持滚动位置，翻页才回到顶部。
       const image = new Image();
       pendingUrl = URL.createObjectURL(blob);
       image.src = pendingUrl;
       await image.decode();
-      if (cancelled) return;
+      if (signal.aborted) return;
       const oldUrl = imageUrl.value;
       imageUrl.value = pendingUrl;
       pendingUrl = "";
       if (index !== previous && preview.value) preview.value.scrollTop = 0;
       if (oldUrl) URL.revokeObjectURL(oldUrl);
     } catch {
-      if (!cancelled) {
+      if (!signal.aborted) {
         if (pendingUrl) URL.revokeObjectURL(pendingUrl);
         pendingUrl = "";
         clearImage();
         failed.value = true;
       }
     } finally {
-      if (!cancelled) busy.value = false;
+      if (drawing === job) drawing = undefined;
+      if (!signal.aborted) busy.value = false;
     }
   },
 );
@@ -141,7 +162,6 @@ function saveImage() {
           type="button"
           class="h-7 w-10 rounded-lg text-sm font-bold text-(--text-secondary) aria-pressed:bg-(--surface-thumb) aria-pressed:text-(--brand-text) aria-pressed:shadow-sm"
           :aria-pressed="dark === theme.dark"
-          :disabled="busy"
           @click="dark = theme.dark"
         >
           {{ theme.label }}
@@ -157,6 +177,18 @@ function saveImage() {
       </button>
     </header>
 
+    <label
+      class="-mt-1.5 mb-1.5 flex min-h-9 shrink-0 cursor-pointer items-center gap-2 text-sm font-bold text-(--text-main) has-disabled:cursor-default has-disabled:opacity-50"
+    >
+      <input
+        v-model="onlyMine"
+        type="checkbox"
+        class="size-4 cursor-inherit accent-(--brand-color)"
+        :disabled="!mySongCount"
+      />
+      只看我点的（{{ mySongCount }} 首）
+    </label>
+
     <section
       ref="preview"
       aria-label="歌单预览"
@@ -169,7 +201,7 @@ function saveImage() {
         v-if="imageUrl"
         :src="imageUrl"
         class="absolute inset-x-0 top-0 block w-full"
-        :alt="`歌单共 ${playlist?.rows.length} 首，第 ${page + 1} 页`"
+        :alt="`歌单共 ${onlyMine ? mySongCount : playlist?.rows.length} 首，第 ${page + 1} 页`"
       />
       <div
         v-else
@@ -177,7 +209,7 @@ function saveImage() {
       >
         <template v-if="failed">
           <p role="alert">图片生成失败</p>
-          <ComfirmButton type="secondary" class="px-4" @click="preparePreview"
+          <ComfirmButton type="secondary" class="px-4" @click="retry++"
             >重试</ComfirmButton
           >
         </template>

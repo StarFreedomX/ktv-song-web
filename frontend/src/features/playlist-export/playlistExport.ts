@@ -49,19 +49,19 @@ function dateTime(timestamp?: number) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function snapshotPlaylist({
-  sung,
-  singing,
-  createdAt,
-  updatedAt,
-}: PlaylistSource) {
+export function snapshotPlaylist(
+  { sung, singing, createdAt, updatedAt }: PlaylistSource,
+  nickname?: string,
+) {
   // 只取导出所需的值，房间同步或编辑歌曲不会改变已打开的预览和下载。
+  const name = nickname?.trim();
   const songs = [...(sung ?? [])];
   if (singing) songs.push(singing);
   const rows = songs.map(({ title, url, addedBy, addedAt }) => ({
     title: title ?? "",
     url: url ?? "",
     addedBy: addedBy ?? "",
+    isMine: !!name && addedBy?.trim() === name,
     addedAt: dateTime(addedAt),
     link: songLink(url ?? ""),
   }));
